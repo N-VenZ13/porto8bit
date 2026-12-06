@@ -1,5 +1,5 @@
 import React from 'react';
-import { cn } from './PixelButton'; // Assuming `cn` is exported from PixelButton or a utils file
+import { cn } from '../../utils/cn';
 
 interface PixelCardProps extends React.HTMLAttributes<HTMLDivElement> {
     children: React.ReactNode;

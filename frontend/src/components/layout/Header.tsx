@@ -8,6 +8,7 @@ export function Header() {
     const navLinks = [
         { name: 'Quests', href: '#quests' },
         { name: 'Skills', href: '#skills' },
+        { name: 'Arcade', href: '#arcade' },
         { name: 'Contact', href: '#contact' },
     ];
 
