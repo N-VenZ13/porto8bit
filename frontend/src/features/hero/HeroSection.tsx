@@ -77,7 +77,7 @@ export function HeroSection() {
                             <img
                                 src={profile.avatar}
                                 alt={`Portrait of ${profile.name}`}
-                                className="absolute inset-0 w-full h-full object-cover z-0"
+                                className="absolute inset-0 w-full h-full object-cover object-top z-0"
                             />
                         ) : (
                             <User className="w-1/2 h-1/2 text-neon-green/60 z-0" aria-hidden="true" />
