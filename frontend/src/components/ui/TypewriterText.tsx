@@ -17,8 +17,11 @@ export function TypewriterText({
     ...props
 }: TypewriterTextProps) {
 
-    const [displayedText, setDisplayedText] = useState('');
-    const [currentIndex, setCurrentIndex] = useState(0);
+    const [reduceMotion] = useState(
+        () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    );
+    const [displayedText, setDisplayedText] = useState(reduceMotion ? text : '');
+    const [currentIndex, setCurrentIndex] = useState(reduceMotion ? text.length : 0);
 
     useEffect(() => {
         if (currentIndex < text.length) {
@@ -35,9 +38,10 @@ export function TypewriterText({
 
     return (
         <p className={cn("font-vt323 text-lg md:text-xl", className)} {...props}>
-            {displayedText}
+            <span className="sr-only">{text}</span>
+            <span aria-hidden="true">{displayedText}</span>
             {cursor && (
-                <span className="animate-blink font-pixel overflow-hidden inline-block w-2 ml-1 align-bottom bg-current opacity-70">
+                <span aria-hidden="true" className="animate-blink font-pixel overflow-hidden inline-block w-2 ml-1 align-bottom bg-current opacity-70">
                     &nbsp;
                 </span>
             )}

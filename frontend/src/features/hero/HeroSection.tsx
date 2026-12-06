@@ -6,14 +6,14 @@ import { profile } from '../../data/profile';
 
 export function HeroSection() {
     return (
-        <section className="min-h-[80vh] flex flex-col md:flex-row items-center justify-between gap-12 py-12">
+        <section id="top" className="min-h-[80vh] flex flex-col md:flex-row items-center justify-between gap-12 py-12">
             <div className="flex-1 space-y-8">
                 <div className="space-y-2">
                     <div className="flex items-center gap-2 mb-6">
                         <span className="w-2 h-2 rounded-full bg-neon-green animate-pulse"></span>
                         <span className="font-pixel text-[10px] text-neon-green uppercase tracking-widest">System Ready</span>
                     </div>
-                    <h1 className="font-pixel text-5xl md:text-7xl lg:text-8xl text-white uppercase drop-shadow-[0_5px_0_rgba(0,0,0,1)] leading-tight">
+                    <h1 className="font-pixel text-4xl sm:text-5xl md:text-6xl lg:text-8xl break-words text-white uppercase drop-shadow-[0_5px_0_rgba(0,0,0,1)] leading-tight">
                         {profile.handle}
                         {profile.role.split(' ').map((word) => (
                             <span key={word}>
@@ -52,7 +52,7 @@ export function HeroSection() {
                 </div>
 
                 <div className="pt-12 border-t border-dark-emerald/50 max-w-md">
-                    <h3 className="font-pixel text-[10px] text-gray-500 uppercase mb-4">Equipped Items</h3>
+                    <h2 className="font-pixel text-[10px] text-gray-400 uppercase mb-4">Equipped Items</h2>
                     <div className="flex flex-wrap gap-3">
                         {profile.equipped.map((item) => (
                             <Badge key={item} variant="equipped">{item}</Badge>
@@ -68,8 +68,8 @@ export function HeroSection() {
                     <div className="absolute inset-0 bg-black border-4 border-neon-green -rotate-3 transform transition-transform hover:rotate-0 duration-300 overflow-hidden flex items-center justify-center pixel-corners bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-dark-emerald/40 to-black">
 
                         {/* Player Level Badge */}
-                        <div className="absolute top-4 right-4 bg-neon-green text-black font-pixel text-xs px-2 py-1 border-2 border-black z-10">
-                            vv
+                        <div className="absolute top-4 right-4 bg-neon-green text-black font-pixel text-[10px] px-2 py-1 border-2 border-black z-30">
+                            PLAYER 1
                         </div>
 
                         {/* Avatar Image rendered directly */}

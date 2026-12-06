@@ -15,16 +15,16 @@ export function Header() {
         <header className="fixed top-0 left-0 right-0 z-40 bg-dark-bg/90 backdrop-blur-md border-b border-dark-emerald/50">
             <div className="max-w-7xl mx-auto px-4 md:px-8 h-20 flex items-center justify-between">
                 {/* Logo / Player Identity */}
-                <div className="flex items-center gap-3">
-                    <Terminal className="w-6 h-6 text-neon-green" />
-                    <h1 className="font-pixel text-sm md:text-base text-white tracking-widest uppercase flex items-center gap-2">
+                <a href="#top" className="flex items-center gap-3" aria-label="VENZ_LOG, back to top">
+                    <Terminal className="w-6 h-6 text-neon-green" aria-hidden="true" />
+                    <span className="font-pixel text-sm md:text-base text-white tracking-widest uppercase flex items-center gap-2">
                         VENZ_LOG
                         <span className="hidden md:inline-flex w-2 h-4 bg-neon-green animate-blink"></span>
-                    </h1>
-                </div>
+                    </span>
+                </a>
 
                 {/* Desktop Navigation */}
-                <nav className="hidden md:flex items-center gap-8">
+                <nav aria-label="Main" className="hidden md:flex items-center gap-8">
                     {navLinks.map((link) => (
                         <a
                             key={link.name}
@@ -41,8 +41,12 @@ export function Header() {
 
                 {/* Mobile Menu Toggle */}
                 <button
-                    className="md:hidden text-neon-green"
+                    type="button"
+                    className="md:hidden text-neon-green p-2 -mr-2"
                     onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                    aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+                    aria-expanded={mobileMenuOpen}
+                    aria-controls="mobile-menu"
                 >
                     {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
                 </button>
@@ -50,7 +54,7 @@ export function Header() {
 
             {/* Mobile Menu Dropdown */}
             {mobileMenuOpen && (
-                <div className="md:hidden border-b border-dark-emerald bg-dark-bg">
+                <nav id="mobile-menu" aria-label="Mobile" className="md:hidden border-b border-dark-emerald bg-dark-bg">
                     <div className="px-4 py-4 flex flex-col gap-4">
                         {navLinks.map((link) => (
                             <a
@@ -66,7 +70,7 @@ export function Header() {
                             Connect
                         </PixelButton>
                     </div>
-                </div>
+                </nav>
             )}
         </header>
     );

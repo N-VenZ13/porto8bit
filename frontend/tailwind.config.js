@@ -19,6 +19,7 @@ export default {
         'glitch': 'glitch 1s linear infinite',
         'scanline': 'scanline 10s linear infinite',
         'blink': 'blink 1s step-end infinite',
+        'ticker': 'ticker 25s linear infinite',
       },
       keyframes: {
         glitch: {
@@ -35,6 +36,10 @@ export default {
         scanline: {
           '0%': { transform: 'translateY(-100%)' },
           '100%': { transform: 'translateY(100vh)' }
+        },
+        ticker: {
+          '0%': { transform: 'translateX(0)' },
+          '100%': { transform: 'translateX(-50%)' }
         },
         blink: {
           '0%, 100%': { opacity: '1' },

@@ -118,7 +118,7 @@ export function ContactSection() {
                                 required
                                 value={formData.name}
                                 onChange={handleChange}
-                                className="w-full bg-black/60 border-2 border-gray-700 p-3 font-sans text-white focus:outline-none focus:border-neon-green transition-colors font-vt323 text-xl pixel-corners placeholder-gray-600"
+                                className="w-full bg-black/60 border-2 border-gray-700 p-3 font-sans text-white focus:outline-none focus:border-neon-green transition-colors font-vt323 text-xl pixel-corners placeholder-gray-500"
                                 placeholder="Enter character name..."
                             />
                         </div>
@@ -134,7 +134,7 @@ export function ContactSection() {
                                 required
                                 value={formData.email}
                                 onChange={handleChange}
-                                className="w-full bg-black/60 border-2 border-gray-700 p-3 font-sans text-white focus:outline-none focus:border-neon-green transition-colors font-vt323 text-xl pixel-corners placeholder-gray-600"
+                                className="w-full bg-black/60 border-2 border-gray-700 p-3 font-sans text-white focus:outline-none focus:border-neon-green transition-colors font-vt323 text-xl pixel-corners placeholder-gray-500"
                                 placeholder="user@network.com"
                             />
                         </div>
@@ -150,7 +150,7 @@ export function ContactSection() {
                                 rows={5}
                                 value={formData.message}
                                 onChange={handleChange}
-                                className="w-full bg-black/60 border-2 border-gray-700 p-3 font-sans text-white focus:outline-none focus:border-neon-green transition-colors font-vt323 text-xl pixel-corners placeholder-gray-600 resize-none"
+                                className="w-full bg-black/60 border-2 border-gray-700 p-3 font-sans text-white focus:outline-none focus:border-neon-green transition-colors font-vt323 text-xl pixel-corners placeholder-gray-500 resize-none"
                                 placeholder="Type your message here..."
                             />
                         </div>

@@ -2,38 +2,53 @@ import { SectionHeading } from '../../components/ui/SectionHeading';
 import { PixelCard } from '../../components/ui/PixelCard';
 import { Badge } from '../../components/ui/Badge';
 import { ExternalLink, Code2, Star } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { quests, QUEST_CATEGORIES } from '../../data/quests';
 import type { QuestCategory } from '../../data/types';
 
 type Filter = 'All Classes' | QuestCategory;
 const FILTERS: Filter[] = ['All Classes', ...QUEST_CATEGORIES];
+const QUESTS_PER_LEVEL = 2;
 
 const linkButton =
     'relative inline-flex items-center justify-center gap-2 font-pixel text-[10px] md:text-xs uppercase px-4 py-3 md:px-6 md:py-4 transition-all duration-200 active:translate-y-1 pixel-corners';
 
 export function QuestsSection() {
     const [filter, setFilter] = useState<Filter>('All Classes');
+    const [level, setLevel] = useState(1);
+    const sectionRef = useRef<HTMLElement>(null);
 
     const filteredQuests =
         filter === 'All Classes' ? quests : quests.filter((quest) => quest.categories.includes(filter));
+    const totalLevels = Math.max(1, Math.ceil(filteredQuests.length / QUESTS_PER_LEVEL));
+    const visibleQuests = filteredQuests.slice((level - 1) * QUESTS_PER_LEVEL, level * QUESTS_PER_LEVEL);
+
+    const selectFilter = (next: Filter) => {
+        setFilter(next);
+        setLevel(1);
+    };
+
+    const goToLevel = (next: number) => {
+        setLevel(next);
+        sectionRef.current?.scrollIntoView({ block: 'start' });
+    };
 
     return (
-        <section id="quests" className="py-20">
+        <section id="quests" ref={sectionRef} className="py-20 scroll-mt-24">
             <SectionHeading
                 title="Active Quests"
                 subtitle="Browse the mission logs below to view completed contracts and side projects."
             />
 
-            <div className="flex gap-6 mb-12 border-b-2 border-dark-emerald/50 pb-4 overflow-x-auto no-scrollbar">
+            <div className="flex flex-wrap gap-x-4 gap-y-2 md:gap-6 mb-12 border-b-2 border-dark-emerald/50 pb-4">
                 {FILTERS.map(cat => (
                     <button
                         key={cat}
-                        onClick={() => setFilter(cat)}
+                        onClick={() => selectFilter(cat)}
                         aria-pressed={filter === cat}
-                        className={`font-pixel text-xs pb-2 whitespace-nowrap px-2 ${filter === cat
+                        className={`font-pixel text-xs py-3 whitespace-nowrap px-2 ${filter === cat
                             ? 'text-neon-green border-b-2 border-neon-green'
-                            : 'text-gray-500 hover:text-gray-300'
+                            : 'text-gray-400 hover:text-white'
                             }`}
                     >
                         {cat}
@@ -42,7 +57,7 @@ export function QuestsSection() {
             </div>
 
             <div className="space-y-12">
-                {filteredQuests.map((quest) => (
+                {visibleQuests.map((quest) => (
                     <PixelCard key={quest.id} className="p-0 overflow-hidden flex flex-col lg:flex-row group">
 
                         {/* Project Image Area */}
@@ -107,11 +122,31 @@ export function QuestsSection() {
                 ))}
             </div>
 
-            <div className="mt-16 flex justify-center items-center gap-6 font-pixel text-xs">
-                <button className="w-10 h-10 border-2 border-gray-700 flex items-center justify-center text-gray-500 hover:border-neon-green hover:text-neon-green transition-colors pixel-corners">&lt;</button>
-                <div className="text-gray-400">LEVEL <span className="text-neon-green">1</span> / 5</div>
-                <button className="w-10 h-10 border-2 border-gray-700 flex items-center justify-center text-white hover:border-neon-green hover:text-neon-green transition-colors pixel-corners">&gt;</button>
-            </div>
+            {totalLevels > 1 && (
+                <nav aria-label="Quest pages" className="mt-16 flex justify-center items-center gap-6 font-pixel text-xs">
+                    <button
+                        type="button"
+                        onClick={() => goToLevel(level - 1)}
+                        disabled={level === 1}
+                        aria-label="Previous level"
+                        className="w-10 h-10 border-2 border-gray-600 flex items-center justify-center text-white hover:border-neon-green hover:text-neon-green transition-colors pixel-corners disabled:opacity-30 disabled:pointer-events-none"
+                    >
+                        &lt;
+                    </button>
+                    <div className="text-gray-300" aria-live="polite">
+                        LEVEL <span className="text-neon-green">{level}</span> / {totalLevels}
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => goToLevel(level + 1)}
+                        disabled={level === totalLevels}
+                        aria-label="Next level"
+                        className="w-10 h-10 border-2 border-gray-600 flex items-center justify-center text-white hover:border-neon-green hover:text-neon-green transition-colors pixel-corners disabled:opacity-30 disabled:pointer-events-none"
+                    >
+                        &gt;
+                    </button>
+                </nav>
+            )}
         </section>
     );
 }
