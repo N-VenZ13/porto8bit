@@ -1,97 +1,62 @@
 import { SectionHeading } from '../../components/ui/SectionHeading';
 import { PixelCard } from '../../components/ui/PixelCard';
-import { ProgressBar } from '../../components/ui/ProgressBar';
+import { Badge } from '../../components/ui/Badge';
+import { skills, SKILL_CATEGORIES, SKILL_TIERS } from '../../data/skills';
+import type { SkillCategory, SkillTier } from '../../data/types';
 
-import { useEffect, useState } from 'react';
-import api from '../../utils/api';
+const categoryStyles: Record<SkillCategory, string> = {
+    Frontend: 'text-neon-green border-dark-emerald',
+    Backend: 'text-yellow-400 border-gray-800',
+    Tools: 'text-blue-400 border-gray-800',
+};
+
+const tierStyles: Record<SkillTier, { badge: 'equipped' | 'inventory'; className: string; icon: string }> = {
+    'Main Weapon': { badge: 'equipped', className: '', icon: '★' },
+    'Side Arm': { badge: 'inventory', className: 'text-white border-gray-400', icon: '◆' },
+    Learning: { badge: 'inventory', className: 'border-dashed', icon: '…' },
+};
 
 export function InventorySection() {
-    const [skills, setSkills] = useState<any[]>([]);
-
-    useEffect(() => {
-        const fetchSkills = async () => {
-            try {
-                const res = await api.get('/skills');
-                setSkills(res.data);
-            } catch (err) {
-                console.error('Failed to fetch skills', err);
-            }
-        };
-        fetchSkills();
-    }, []);
-
-    const frontendSkills = skills.filter(s => s.category === 'Frontend');
-    const backendSkills = skills.filter(s => s.category === 'Backend');
-    const tools = skills.filter(s => s.category === 'Tools');
-
     return (
         <section id="skills" className="py-20 text-white">
             <SectionHeading
                 title="Skill Inventory"
-                subtitle="Review player statistics and tool proficiencies."
+                subtitle="Review player loadout: main weapons, side arms, and gear still being unlocked."
             />
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <PixelCard variant="default" className="flex flex-col">
-                    <h3 className="font-pixel text-xl mb-6 text-neon-green pb-2 border-b-2 border-dark-emerald border-dashed">
-                        Frontend
-                    </h3>
-                    <div className="space-y-6 flex-grow">
-                        {frontendSkills.map((skill, i) => (
-                            <ProgressBar
-                                key={i}
-                                label={skill.label}
-                                value={skill.value}
-                                color="green"
-                            />
-                        ))}
-                    </div>
-                </PixelCard>
-
-                <PixelCard variant="default" className="flex flex-col">
-                    <h3 className="font-pixel text-xl mb-6 text-yellow-400 pb-2 border-b-2 border-gray-800 border-dashed">
-                        Backend
-                    </h3>
-                    <div className="space-y-6 flex-grow">
-                        {backendSkills.map((skill, i) => (
-                            <ProgressBar
-                                key={i}
-                                label={skill.label}
-                                value={skill.value}
-                                color="yellow"
-                            />
-                        ))}
-                    </div>
-                </PixelCard>
-
-                <PixelCard variant="default" className="flex flex-col">
-                    <h3 className="font-pixel text-xl mb-6 text-blue-400 pb-2 border-b-2 border-gray-800 border-dashed">
-                        Tools
-                    </h3>
-                    <div className="space-y-6 flex-grow">
-                        {tools.map((skill, i) => (
-                            <ProgressBar
-                                key={i}
-                                label={skill.label}
-                                value={skill.value}
-                                color="blue"
-                            />
-                        ))}
-                    </div>
-                </PixelCard>
+                {SKILL_CATEGORIES.map((category) => (
+                    <PixelCard key={category} variant="default" className="flex flex-col">
+                        <h3 className={`font-pixel text-xl mb-6 pb-2 border-b-2 border-dashed ${categoryStyles[category]}`}>
+                            {category}
+                        </h3>
+                        <div className="space-y-6 flex-grow">
+                            {SKILL_TIERS.map((tier) => {
+                                const items = skills.filter((s) => s.category === category && s.tier === tier);
+                                if (items.length === 0) return null;
+                                const style = tierStyles[tier];
+                                return (
+                                    <div key={tier}>
+                                        <h4 className="font-pixel text-[10px] text-gray-400 uppercase mb-3">
+                                            <span aria-hidden="true">{style.icon} </span>
+                                            {tier}
+                                        </h4>
+                                        <ul className="flex flex-wrap gap-3">
+                                            {items.map((skill) => (
+                                                <li key={skill.name}>
+                                                    <Badge variant={style.badge} className={style.className}>
+                                                        {skill.name}
+                                                    </Badge>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </PixelCard>
+                ))}
             </div>
-
-            {/* <div className="mt-12 bg-black/50 p-6 border-2 border-gray-800 flex items-start gap-4 pixel-corners">
-                <div className="w-12 h-12 flex-shrink-0 bg-dark-emerald/50 border-2 border-neon-green flex items-center justify-center font-pixel text-neon-green text-sm">
-                    !
-                </div>
-                <div>
-                    <h4 className="font-pixel text-sm text-white mb-2 uppercase tracking-wide">New Skill Unlocked: 3D Web</h4>
-                    <p className="font-sans text-gray-400 text-sm">
-                        Currently gaining EXP in Three.js and React Three Fiber to build immersive web environments. Expected to hit Level 10 soon.
-                    </p>
-                </div>
-            </div> */}
         </section>
     );
 }

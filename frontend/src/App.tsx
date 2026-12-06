@@ -1,18 +1,9 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { Layout } from './components/layout/Layout';
 import { HeroSection } from './features/hero/HeroSection';
 import { QuestsSection } from './features/quests/QuestsSection';
 import { InventorySection } from './features/inventory/InventorySection';
 import { ContactSection } from './features/comms/ContactSection';
-
-// Admin Imports
-import { AdminLayout } from './features/admin/AdminLayout';
-import { Login } from './features/admin/Login';
-import { Dashboard } from './features/admin/Dashboard';
-import { QuestManager } from './features/admin/QuestManager';
-import { SkillManager } from './features/admin/SkillManager';
-import { MessageLog } from './features/admin/MessageLog';
-import { Settings } from './features/admin/Settings';
 
 function PublicPortfolio() {
   return (
@@ -34,15 +25,8 @@ function App() {
       <Routes>
         <Route path="/" element={<PublicPortfolio />} />
 
-        <Route path="/admin/login" element={<Login />} />
-
-        <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<Dashboard />} />
-          <Route path="quests" element={<QuestManager />} />
-          <Route path="skills" element={<SkillManager />} />
-          <Route path="messages" element={<MessageLog />} />
-          <Route path="settings" element={<Settings />} />
-        </Route>
+        {/* The admin panel lives on the `fullstack-archive` branch. */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Router>
   );

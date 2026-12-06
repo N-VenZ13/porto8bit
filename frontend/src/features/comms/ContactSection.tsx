@@ -2,7 +2,10 @@ import React, { useState } from 'react';
 import { SectionHeading } from '../../components/ui/SectionHeading';
 import { PixelCard } from '../../components/ui/PixelCard';
 import { PixelButton } from '../../components/ui/PixelButton';
-import { Send, Terminal } from 'lucide-react';
+import { Send, Terminal, Mail } from 'lucide-react';
+import { profile } from '../../data/profile';
+
+const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_KEY as string | undefined;
 
 export function ContactSection() {
     const [formData, setFormData] = useState({
@@ -13,18 +16,36 @@ export function ContactSection() {
 
     const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
 
+    const mailtoHref = `mailto:${profile.email}?subject=${encodeURIComponent(
+        `Portfolio contact from ${formData.name || 'a visitor'}`,
+    )}&body=${encodeURIComponent(formData.message)}`;
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+
+        // No Web3Forms key configured: open the visitor's mail app instead.
+        if (!WEB3FORMS_KEY) {
+            window.location.href = mailtoHref;
+            return;
+        }
+
         setStatus('sending');
-
         try {
-            const response = await fetch('http://localhost:5000/api/contact', {
+            const response = await fetch('https://api.web3forms.com/submit', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(formData),
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                body: JSON.stringify({
+                    access_key: WEB3FORMS_KEY,
+                    subject: `Portfolio contact from ${formData.name}`,
+                    from_name: 'VENZ_LOG Portfolio',
+                    name: formData.name,
+                    email: formData.email,
+                    message: formData.message,
+                    botcheck: '',
+                }),
             });
-
-            if (!response.ok) throw new Error('Transmission Failed');
+            const result = (await response.json()) as { success?: boolean };
+            if (!response.ok || !result.success) throw new Error('Transmission Failed');
 
             setStatus('success');
             setFormData({ name: '', email: '', message: '' });
@@ -59,21 +80,24 @@ export function ContactSection() {
 
                         <div className="font-vt323 text-xl md:text-2xl text-white leading-relaxed space-y-4">
                             <p>&gt; "Greetings, Traveler."</p>
-                            <p className="text-gray-400">&gt; I am currently accepting new quests and party requests for Q3 2024.</p>
+                            <p className="text-gray-400">&gt; I am currently accepting new quests and party requests.</p>
                             <p className="text-gray-400">&gt; Fill out the form in the adjacent terminal to establish secure communications.</p>
                             {status === 'success' && (
                                 <p className="text-neon-green animate-pulse">&gt; MESSAGE TRANSMITTED SUCCESSFULLY. AWAITING RESPONSE...</p>
                             )}
                             {status === 'error' && (
-                                <p className="text-red-500 animate-blink">&gt; TRANSMISSION FAILED. PLEASE CHECK TERMINAL LOGS.</p>
+                                <p className="text-red-500">
+                                    &gt; TRANSMISSION FAILED.{' '}
+                                    <a href={mailtoHref} className="underline hover:text-white">Send via email instead.</a>
+                                </p>
                             )}
                         </div>
                     </PixelCard>
 
                     <div className="flex gap-4">
-                        <a href="https://github.com/N-VenZ13" target="_blank" rel="noreferrer" className="w-12 h-12 bg-gray-900 border-2 border-gray-700 flex items-center justify-center hover:border-white transition-colors pixel-corners text-white font-pixel text-xs">GH</a>
-                        <a href="https://www.linkedin.com/in/novendri-a0896a339" target="_blank" rel="noreferrer" className="w-12 h-12 bg-gray-900 border-2 border-gray-700 flex items-center justify-center hover:border-blue-500 transition-colors pixel-corners text-white font-pixel text-xs">IN</a>
-                        <a href="mailto:vevenz13@gmail.com" className="w-12 h-12 bg-gray-900 border-2 border-gray-700 flex items-center justify-center hover:border-neon-green transition-colors pixel-corners text-white font-pixel text-xs">@</a>
+                        <a href={profile.github} aria-label="GitHub" target="_blank" rel="noreferrer" className="w-12 h-12 bg-gray-900 border-2 border-gray-700 flex items-center justify-center hover:border-white transition-colors pixel-corners text-white font-pixel text-xs">GH</a>
+                        <a href={profile.linkedin} aria-label="LinkedIn" target="_blank" rel="noreferrer" className="w-12 h-12 bg-gray-900 border-2 border-gray-700 flex items-center justify-center hover:border-blue-500 transition-colors pixel-corners text-white font-pixel text-xs">IN</a>
+                        <a href={`mailto:${profile.email}`} aria-label="Email" className="w-12 h-12 bg-gray-900 border-2 border-gray-700 flex items-center justify-center hover:border-neon-green transition-colors pixel-corners text-white font-pixel text-xs">@</a>
                     </div>
                 </div>
 
@@ -140,6 +164,16 @@ export function ContactSection() {
                         >
                             {status === 'sending' ? 'Transmitting...' : 'Send Transmission'}
                         </PixelButton>
+
+                        <p className="relative font-vt323 text-lg text-gray-400 text-center" role="status" aria-live="polite">
+                            {status === 'success' && <span className="text-neon-green">Message sent. Thanks! </span>}
+                            {status === 'error' && <span className="text-red-400">Couldn't send. </span>}
+                            Prefer email?{' '}
+                            <a href={`mailto:${profile.email}`} className="inline-flex items-center gap-1 text-neon-green underline hover:text-white">
+                                <Mail className="w-4 h-4" aria-hidden="true" />
+                                {profile.email}
+                            </a>
+                        </p>
                     </form>
                 </div>
             </div>

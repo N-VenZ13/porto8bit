@@ -1,45 +1,10 @@
-import { useEffect, useState } from 'react';
 import { TypewriterText } from '../../components/ui/TypewriterText';
 import { PixelButton } from '../../components/ui/PixelButton';
 import { Badge } from '../../components/ui/Badge';
-import { Play, Download } from 'lucide-react';
-import api from '../../utils/api';
+import { Play, Download, User } from 'lucide-react';
+import { profile } from '../../data/profile';
 
 export function HeroSection() {
-    const [settings, setSettings] = useState({ cv_link: '', profile_image: '' });
-
-    useEffect(() => {
-        const fetchSettings = async () => {
-            try {
-                const res = await api.get('/settings');
-                setSettings({
-                    cv_link: res.data.cv_link || '',
-                    profile_image: res.data.profile_image || ''
-                });
-            } catch (err) {
-                console.error('Failed to fetch settings', err);
-            }
-        };
-        fetchSettings();
-    }, []);
-
-    const getDirectImageUrl = (url: string) => {
-        if (!url) return '';
-        // If it's a standard google drive view link
-        const driveMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)\//);
-        if (driveMatch && driveMatch[1]) {
-            return `https://drive.google.com/thumbnail?id=${driveMatch[1]}&sz=w800`;
-        }
-        // If it's already an ID-based google drive link but maybe missing thumbnail formatting
-        const ucMatch = url.match(/id=([a-zA-Z0-9_-]+)/);
-        if (url.includes('drive.google.com') && ucMatch && ucMatch[1]) {
-            return `https://drive.google.com/thumbnail?id=${ucMatch[1]}&sz=w800`;
-        }
-        return url;
-    };
-
-    const defaultAvatarUrl = "https://images.unsplash.com/photo-1560343776-97e7d202ff0e?q=80&w=600&auto=format&fit=crop";
-    const avatarUrl = settings.profile_image ? getDirectImageUrl(settings.profile_image) : defaultAvatarUrl;
     return (
         <section className="min-h-[80vh] flex flex-col md:flex-row items-center justify-between gap-12 py-12">
             <div className="flex-1 space-y-8">
@@ -49,42 +14,49 @@ export function HeroSection() {
                         <span className="font-pixel text-[10px] text-neon-green uppercase tracking-widest">System Ready</span>
                     </div>
                     <h1 className="font-pixel text-5xl md:text-7xl lg:text-8xl text-white uppercase drop-shadow-[0_5px_0_rgba(0,0,0,1)] leading-tight">
-                        VenZ_13
-                        <br />
-                        <span className="text-neon-green">Software</span>
-                        <br />
-                        <span className="text-neon-green">Dev</span>
+                        {profile.handle}
+                        {profile.role.split(' ').map((word) => (
+                            <span key={word}>
+                                <br />
+                                <span className="text-neon-green">{word}</span>
+                            </span>
+                        ))}
                     </h1>
                 </div>
 
                 <div className="max-w-xl">
                     <TypewriterText
-                        text="Hi, I'm Novendri. I craft digital experiences and defeat bugs. Select an option below to begin the adventure."
+                        text={profile.tagline}
                         className="text-gray-400"
                     />
                 </div>
 
                 <div className="flex flex-wrap gap-4 pt-4">
-                    <PixelButton variant="primary" icon={<Play className="w-4 h-4 fill-current" />} onClick={() => window.location.href = '#quests'}>
+                    <PixelButton variant="primary" icon={<Play className="w-4 h-4 fill-current" />} onClick={() => { window.location.href = '#quests'; }}>
                         Start Game
                     </PixelButton>
-                    <PixelButton
-                        variant="outline"
-                        icon={<Download className="w-4 h-4" />}
-                        onClick={() => settings.cv_link ? window.open(settings.cv_link, '_blank') : null}
-                        className={!settings.cv_link ? 'opacity-50 cursor-not-allowed' : ''}
-                    >
-                        Download CV
-                    </PixelButton>
+                    {profile.cv ? (
+                        <a
+                            href={profile.cv}
+                            download
+                            className="relative inline-flex items-center justify-center gap-2 font-pixel text-[10px] md:text-xs uppercase px-4 py-3 md:px-6 md:py-4 transition-all duration-200 active:translate-y-1 bg-transparent text-white border-2 border-gray-600 hover:border-white hover:text-neon-green pixel-corners"
+                        >
+                            <Download className="w-4 h-4" />
+                            Download CV
+                        </a>
+                    ) : (
+                        <PixelButton variant="outline" icon={<Download className="w-4 h-4" />} disabled className="opacity-50 cursor-not-allowed" title="CV coming soon">
+                            Download CV
+                        </PixelButton>
+                    )}
                 </div>
 
                 <div className="pt-12 border-t border-dark-emerald/50 max-w-md">
                     <h3 className="font-pixel text-[10px] text-gray-500 uppercase mb-4">Equipped Items</h3>
                     <div className="flex flex-wrap gap-3">
-                        <Badge variant="equipped">Laravel</Badge>
-                        <Badge variant="equipped">Arduino</Badge>
-                        <Badge variant="equipped">React</Badge>
-                        <Badge variant="equipped">Android</Badge>
+                        {profile.equipped.map((item) => (
+                            <Badge key={item} variant="equipped">{item}</Badge>
+                        ))}
                     </div>
                 </div>
             </div>
@@ -101,11 +73,15 @@ export function HeroSection() {
                         </div>
 
                         {/* Avatar Image rendered directly */}
-                        <img
-                            src={avatarUrl}
-                            alt="Profile"
-                            className="absolute inset-0 w-full h-full object-cover z-0"
-                        />
+                        {profile.avatar ? (
+                            <img
+                                src={profile.avatar}
+                                alt={`Portrait of ${profile.name}`}
+                                className="absolute inset-0 w-full h-full object-cover z-0"
+                            />
+                        ) : (
+                            <User className="w-1/2 h-1/2 text-neon-green/60 z-0" aria-hidden="true" />
+                        )}
                         {/* Optional green tint overlay so it blends with theme */}
                         <div className="absolute inset-0 bg-dark-emerald/20 mix-blend-color z-10 pointer-events-none"></div>
 
