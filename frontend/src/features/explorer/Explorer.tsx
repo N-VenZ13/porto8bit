@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { HoldButton } from '../../components/ui/HoldButton';
+import { Hearts } from '../arcade/shared/ArcadeShell';
 import { onArcadeChange } from './arcadeEvent';
+import { MAX_GUARD, MAX_HP } from './battle';
+import type { BattleStatus } from './battle';
 import { ExplorerGame } from './engine';
 
 const LEFT = new Set(['ArrowLeft', 'KeyA']);
 const RIGHT = new Set(['ArrowRight', 'KeyD']);
 const JUMP = new Set(['Space', 'ArrowUp', 'KeyW']);
 const DROP = new Set(['ArrowDown', 'KeyS']);
+const ATTACK = new Set(['KeyJ', 'KeyX']);
+const GUARD = new Set(['KeyK', 'KeyC']);
 
 const padButton = 'border-gray-500 text-white bg-gray-900/90 px-5';
 
@@ -16,6 +21,7 @@ export default function Explorer({ onExit }: { onExit: () => void }) {
     const layerRef = useRef<HTMLDivElement>(null);
     const gameRef = useRef<ExplorerGame | null>(null);
     const [prompt, setPrompt] = useState<string | null>(null);
+    const [battle, setBattle] = useState<BattleStatus | null>(null);
     const [suspended, setSuspended] = useState(false);
     const [touch] = useState(() => window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768);
 
@@ -26,9 +32,9 @@ export default function Explorer({ onExit }: { onExit: () => void }) {
 
         // Room below the page so the floor stays clear of the touch buttons.
         const previousPadding = document.body.style.paddingBottom;
-        if (touch) document.body.style.paddingBottom = '136px';
+        if (touch) document.body.style.paddingBottom = '204px';
 
-        const game = new ExplorerGame({ main, layer, touch, onPrompt: setPrompt });
+        const game = new ExplorerGame({ main, layer, touch, onPrompt: setPrompt, onBattle: setBattle });
         gameRef.current = game;
         // Otherwise Space would press the START GAME button again.
         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -55,6 +61,12 @@ export default function Explorer({ onExit }: { onExit: () => void }) {
                 else if (!down) game.releaseJump();
             } else if (DROP.has(e.code)) {
                 if (first) game.drop();
+            } else if (ATTACK.has(e.code)) {
+                if (first) game.attack();
+            } else if (GUARD.has(e.code)) {
+                if (!e.repeat) game.setGuard(down);
+            } else if (e.code === 'KeyB') {
+                if (first) game.toggleBattle();
             } else if (e.code === 'KeyE') {
                 if (first) game.interact();
             } else return;
@@ -108,6 +120,8 @@ export default function Explorer({ onExit }: { onExit: () => void }) {
         if (game) game.input[side] = pressed;
     };
 
+    const fighting = battle?.active ?? false;
+
     // The layer sits inside the page (below the fixed header and footer); the controls sit on top.
     const page = document.getElementById('main')?.closest('.scanlines') ?? document.body;
 
@@ -124,9 +138,22 @@ export default function Explorer({ onExit }: { onExit: () => void }) {
                         <div className="fixed top-24 right-4 z-[46] flex items-center gap-3">
                             {!touch && (
                                 <p className="font-vt323 text-lg text-gray-300 bg-black/80 border border-dark-emerald px-3 py-1">
-                                    ← → move · SPACE jump ×2 · ↓ drop · E use
+                                    {fighting ? 'J attack · K guard (tap just before a hit to parry)' : '← → move · SPACE jump ×2 · ↓ drop · E use'}
                                 </p>
                             )}
+                            <button
+                                type="button"
+                                aria-pressed={fighting}
+                                onClick={(e) => {
+                                    // Otherwise Space would press this button again.
+                                    e.currentTarget.blur();
+                                    gameRef.current?.toggleBattle();
+                                }}
+                                className={`font-pixel text-[10px] border-2 px-3 py-3 ${fighting ? 'text-black bg-red-500 border-red-500 hover:bg-white' : 'text-red-400 bg-black/90 border-red-500 hover:bg-red-500 hover:text-black'}`}
+                            >
+                                {touch ? '' : '[B] '}
+                                {fighting ? 'STOP' : 'BATTLE'}
+                            </button>
                             <button
                                 type="button"
                                 onClick={onExit}
@@ -134,6 +161,50 @@ export default function Explorer({ onExit }: { onExit: () => void }) {
                             >
                                 {touch ? '✕ EXIT' : '[ESC] EXIT'}
                             </button>
+                        </div>
+                    )}
+
+                    {battle && !suspended && (
+                        <>
+                            {battle.active && (
+                                <div
+                                    className={`fixed z-[46] pointer-events-none flex items-center bg-black/85 border-2 border-red-500 font-pixel text-white whitespace-nowrap ${touch ? 'bottom-[8.25rem] left-3 w-[9rem] flex-wrap gap-x-3 gap-y-2 p-2 text-[8px]' : 'top-[9.25rem] right-4 gap-5 px-3 py-2 text-[10px]'}`}
+                                >
+                                    <Hearts lives={battle.hp} max={MAX_HP} />
+                                    <div className="flex items-center gap-1" role="img" aria-label={`Guard ${battle.guard} of ${MAX_GUARD}`}>
+                                        {Array.from({ length: MAX_GUARD }, (_, i) => (
+                                            <span key={i} className={`block ${touch ? 'w-4' : 'w-5'} h-2 ${i < battle.guard ? 'bg-neon-green' : 'bg-gray-700'}`} />
+                                        ))}
+                                    </div>
+                                    <span>
+                                        WAVE <span className="text-neon-green">{battle.wave}/{battle.waves}</span>
+                                    </span>
+                                    <span>{battle.score}</span>
+                                    {!touch && <span className="text-yellow-400">HI {battle.hi}</span>}
+                                </div>
+                            )}
+                            {battle.message && (
+                                <p role="status" className="fixed top-1/4 inset-x-4 z-[46] pointer-events-none text-center font-pixel text-sm md:text-2xl leading-relaxed text-yellow-400 [text-shadow:3px_3px_0_#000]">
+                                    {battle.message}
+                                </p>
+                            )}
+                        </>
+                    )}
+
+                    {touch && fighting && !suspended && (
+                        <div data-explore-controls className="fixed bottom-[8.25rem] right-3 z-[46] flex gap-2">
+                            <HoldButton
+                                label="GUARD"
+                                ariaLabel="Guard"
+                                onHold={(on) => gameRef.current?.setGuard(on)}
+                                className="border-white text-white bg-gray-900/90 px-3"
+                            />
+                            <HoldButton
+                                label="HIT"
+                                ariaLabel="Attack"
+                                onHold={(on) => on && gameRef.current?.attack()}
+                                className="border-red-500 text-black bg-red-500 px-6"
+                            />
                         </div>
                     )}
 

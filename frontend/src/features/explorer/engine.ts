@@ -1,3 +1,5 @@
+import { Battle } from './battle';
+import type { BattleStatus, Fighter } from './battle';
 import { drawFrame, SPRITE_H, SPRITE_W } from './sprite';
 import type { FrameName } from './sprite';
 import { measureWorld } from './world';
@@ -14,6 +16,8 @@ const FIXED_STEP = 1 / 120;
 const REMEASURE_DELAY_MS = 200;
 const HARD_LANDING = 700;
 const REACH = 18;
+/** Walking speed behind the shield. */
+const GUARD_PACE = 0.35;
 
 export interface ExplorerInput {
     left: boolean;
@@ -23,6 +27,8 @@ export interface ExplorerInput {
 interface ExplorerCallbacks {
     /** Label of the thing E would activate, or null. */
     onPrompt: (label: string | null) => void;
+    /** Hearts, wave and messages of battle mode, or null when it is off. */
+    onBattle: (status: BattleStatus | null) => void;
 }
 
 interface ExplorerOptions extends ExplorerCallbacks {
@@ -32,7 +38,7 @@ interface ExplorerOptions extends ExplorerCallbacks {
 }
 
 /** Runs the little character that walks on top of the real page. */
-export class ExplorerGame {
+export class ExplorerGame implements Fighter {
     readonly input: ExplorerInput = { left: false, right: false };
 
     private readonly main: HTMLElement;
@@ -47,13 +53,15 @@ export class ExplorerGame {
     private readonly steps = document.createElement('div');
     private readonly ctx: CanvasRenderingContext2D | null;
 
-    private world: World;
-    private x = 0;
+    private readonly battle: Battle;
+
+    world: World;
+    x = 0;
     /** Feet position. */
-    private y = 0;
+    y = 0;
     private vx = 0;
     private vy = 0;
-    private facing: 1 | -1 = 1;
+    facing: 1 | -1 = 1;
     private ground: Platform | null = null;
     private airJumpReady = true;
     private sinceGround = 1;
@@ -65,6 +73,7 @@ export class ExplorerGame {
     /** True while the visitor scrolls by hand; the camera lets go until they move again. */
     private freeLook = false;
     private suspended = false;
+    private typing = false;
 
     private raf = 0;
     private last = 0;
@@ -91,6 +100,13 @@ export class ExplorerGame {
         this.layer.append(this.steps, this.sprite, this.bubble);
 
         this.world = this.measure();
+        this.battle = new Battle({
+            fighter: this,
+            layer: this.layer,
+            scale: this.scale,
+            reducedMotion: this.reducedMotion,
+            onStatus: options.onBattle,
+        });
         this.observeLayout();
     }
 
@@ -130,6 +146,28 @@ export class ExplorerGame {
         this.vy = 60;
     }
 
+    attack(): void {
+        this.freeLook = false;
+        this.battle.attack();
+    }
+
+    setGuard(on: boolean): void {
+        this.battle.setGuard(on);
+    }
+
+    toggleBattle(): void {
+        this.freeLook = false;
+        this.battle.toggle();
+    }
+
+    knockBack(vx: number, vy: number): void {
+        this.vx = vx;
+        if (vy >= 0) return;
+        this.vy = vy;
+        this.ground = null;
+        this.sinceGround = 1;
+    }
+
     interact(): void {
         const target = this.target;
         if (!target) return;
@@ -154,6 +192,7 @@ export class ExplorerGame {
         this.input.left = false;
         this.input.right = false;
         this.jumpBuffer = 0;
+        this.battle.setGuard(false);
     }
 
     /** Freeze while the arcade game has the controls. */
@@ -179,11 +218,11 @@ export class ExplorerGame {
         this.sinceGround = 1;
     }
 
-    private get halfWidth(): number {
+    get halfWidth(): number {
         return 5 * this.scale;
     }
 
-    private get height(): number {
+    get height(): number {
         return 17 * this.scale;
     }
 
@@ -254,6 +293,8 @@ export class ExplorerGame {
         this.last = now;
         if (this.suspended) return;
 
+        // Nobody should be attacked while filling in the contact form.
+        this.typing = document.activeElement?.matches('input, textarea, select') ?? false;
         this.accumulator += dt;
         while (this.accumulator >= FIXED_STEP) {
             this.step(FIXED_STEP);
@@ -266,12 +307,17 @@ export class ExplorerGame {
     };
 
     private step(dt: number): void {
+        this.movePlayer(dt);
+        if (!this.typing) this.battle.step(dt);
+    }
+
+    private movePlayer(dt: number): void {
         const direction = Number(this.input.right) - Number(this.input.left);
         if (direction !== 0) {
             this.facing = direction > 0 ? 1 : -1;
             this.freeLook = false;
         }
-        const goal = direction * this.runSpeed;
+        const goal = direction * this.runSpeed * (this.battle.pose === 'guard' ? GUARD_PACE : 1);
         const change = RUN_ACCEL * dt;
         this.vx += Math.min(Math.max(goal - this.vx, -change), change);
         this.x = this.clampX(this.x + this.vx * dt);
@@ -379,6 +425,8 @@ export class ExplorerGame {
     // --- Drawing ---------------------------------------------------------------------------
 
     private currentFrame(): FrameName {
+        const { pose } = this.battle;
+        if (pose) return pose;
         if (!this.ground) return this.vy < 120 ? 'jump' : 'fall';
         if (Math.abs(this.vx) > 40) return Math.floor(this.time * 10) % 2 ? 'run2' : 'run1';
         return this.time % 3 > 2.85 ? 'blink' : 'idle';
@@ -396,6 +444,8 @@ export class ExplorerGame {
         // The outline adds one sprite pixel below the feet.
         const top = this.y - h + this.scale;
         this.sprite.style.transform = `translate(${Math.round(this.x - w / 2)}px, ${Math.round(top)}px)`;
+        this.sprite.style.opacity = this.battle.blinking ? '0.25' : '';
+        this.battle.render();
 
         if (!this.bubble.hidden) {
             const half = this.bubble.offsetWidth / 2;

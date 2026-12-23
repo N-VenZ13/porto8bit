@@ -37,6 +37,20 @@ const TORSO_ARMS_UP = [
     '...dggggggd...',
     '...dggggggd...',
 ];
+const TORSO_ATTACK = [
+    '...dgggggd....',
+    '..ggggwwgggggs',
+    '..ggggggggg...',
+    '..gdgggggg....',
+    '..sdgggggg....',
+];
+const TORSO_GUARD = [
+    '...dgggggd....',
+    '..ggggwwgggg..',
+    '..gggggggggs..',
+    '...dggggggds..',
+    '...dgggggg....',
+];
 const LEGS_STAND = ['...bbbbbbb....', '...bbb.bbb....', '...bbb.bbb....', '...www.www....'];
 const LEGS_STRIDE = ['...bbbbbbb....', '..bbbb.bbbb...', '..bb.....bbb..', '..ww.....www..'];
 const LEGS_PASS = ['...bbbbbbb....', '....bbbbb.....', '....bbbb......', '....wwww......'];
@@ -48,6 +62,8 @@ const FRAMES = {
     run1: [...HEAD, ...TORSO, ...LEGS_STRIDE],
     run2: [...HEAD, ...TORSO, ...LEGS_PASS],
     jump: [...HEAD, ...TORSO, ...LEGS_JUMP],
+    attack: [...HEAD, ...TORSO_ATTACK, ...LEGS_STRIDE],
+    guard: [...HEAD, ...TORSO_GUARD, ...LEGS_STAND],
     fall: [...HEAD, ...TORSO_ARMS_UP, ...LEGS_JUMP],
 };
 

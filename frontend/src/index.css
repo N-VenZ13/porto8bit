@@ -140,6 +140,43 @@
     border: 2px solid #000;
   }
 
+  .explorer-foe,
+  .explorer-gear {
+    image-rendering: pixelated;
+    z-index: 2;
+  }
+
+  .explorer-foe {
+    z-index: 1;
+    filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000);
+  }
+
+  .explorer-shot {
+    z-index: 2;
+    width: 14px;
+    height: 14px;
+    background: #ff4d4d;
+    border: 3px solid #fff;
+  }
+
+  .explorer-shot-reflected {
+    background: #00ff00;
+  }
+
+  .explorer-label {
+    z-index: 3;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 12px;
+    line-height: 1;
+    white-space: nowrap;
+    color: #fff;
+    text-shadow: 2px 2px 0 #000;
+  }
+
+  .explorer-label-good {
+    color: #ffd60a;
+  }
+
   .explorer-dust {
     width: 6px;
     height: 6px;
