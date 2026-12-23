@@ -8,6 +8,8 @@ const categoryStyles: Record<SkillCategory, string> = {
     Frontend: 'text-neon-green border-dark-emerald',
     Backend: 'text-yellow-400 border-gray-800',
     Tools: 'text-blue-400 border-gray-800',
+    Mobile: 'text-pink-400 border-gray-800',
+    'AI & Vision': 'text-orange-400 border-gray-800',
 };
 
 const tierStyles: Record<SkillTier, { badge: 'equipped' | 'inventory'; className: string; icon: string }> = {
@@ -24,9 +26,9 @@ export function InventorySection() {
                 subtitle="Review player loadout: main weapons, side arms, and gear still being unlocked."
             />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {SKILL_CATEGORIES.map((category) => (
-                    <PixelCard key={category} variant="default" className="flex flex-col">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-8">
+                {SKILL_CATEGORIES.map((category, index) => (
+                    <PixelCard key={category} variant="default" className={`flex flex-col ${index < 3 ? 'lg:col-span-2' : 'lg:col-span-3'} ${index === SKILL_CATEGORIES.length - 1 ? 'md:col-span-2' : ''}`}>
                         <h3 className={`font-pixel text-xl mb-6 pb-2 border-b-2 border-dashed ${categoryStyles[category]}`}>
                             {category}
                         </h3>

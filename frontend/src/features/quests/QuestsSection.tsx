@@ -3,6 +3,7 @@ import { PixelCard } from '../../components/ui/PixelCard';
 import { Badge } from '../../components/ui/Badge';
 import { ExternalLink, Code2, Star } from 'lucide-react';
 import { useRef, useState } from 'react';
+import { profile } from '../../data/profile';
 import { quests, QUEST_CATEGORIES } from '../../data/quests';
 import type { QuestCategory } from '../../data/types';
 
@@ -147,6 +148,19 @@ export function QuestsSection() {
                     </button>
                 </nav>
             )}
+
+            <div className="mt-12 flex justify-center">
+                <a
+                    href={`${profile.github}?tab=repositories`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`${linkButton} bg-transparent text-white border-2 border-gray-600 hover:border-white hover:text-neon-green`}
+                >
+                    <Code2 className="w-4 h-4" aria-hidden="true" />
+                    View all repositories
+                    <span className="sr-only">(opens GitHub)</span>
+                </a>
+            </div>
         </section>
     );
 }

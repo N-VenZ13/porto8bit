@@ -18,7 +18,7 @@ export interface Quest {
     context?: string;
 }
 
-export type SkillCategory = 'Frontend' | 'Backend' | 'Tools';
+export type SkillCategory = 'Frontend' | 'Backend' | 'Tools' | 'Mobile' | 'AI & Vision';
 
 export type SkillTier = 'Main Weapon' | 'Side Arm' | 'Learning';
 
@@ -28,17 +28,29 @@ export interface Skill {
     tier: SkillTier;
 }
 
+export interface Training {
+    kind: 'Education' | 'Certificate';
+    title: string;
+    place: string;
+    detail: string;
+}
+
 export interface Profile {
     name: string;
     handle: string;
     role: string;
+    /** Shown next to the level on the character sheet. */
+    className: string;
     tagline: string;
     email: string;
     github: string;
     linkedin: string;
     /** Path under /public, or '' to use the pixel placeholder. */
     avatar: string;
+    /** Pixel portrait for the character sheet, 56x71. */
+    pixelAvatar: string;
     /** Path under /public, or '' to disable the Download CV button. */
     cv: string;
     equipped: string[];
+    training: Training[];
 }

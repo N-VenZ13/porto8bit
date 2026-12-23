@@ -17,6 +17,19 @@ export const quests: Quest[] = [
         imageAlt: 'AquaSmart dashboard with live fish detection stream and water-quality charts',
     },
     {
+        id: 'nol-tahun',
+        title: 'Nol Tahun',
+        subtitle: 'Junior developer job finder',
+        description:
+            'Collects IT job listings from public APIs and company career pages, removes duplicates and makes them searchable. A Go service fetches sources in parallel; a Laravel site adds filters, an application tracker and daily email alerts.',
+        categories: ['Web Dev', 'Backend'],
+        tags: ['Go', 'Laravel', 'PostgreSQL', 'Docker'],
+        year: 2026,
+        repoUrl: 'https://github.com/N-VenZ13/job-hunt_with-laravelgo',
+        image: '/images/projects/nol-tahun.png',
+        imageAlt: 'Nol Tahun home page with a chart of jobs by years of experience and a list of openings',
+    },
+    {
         id: 'webgis-pali',
         title: 'WebGIS PALI',
         subtitle: 'Village welfare mapping with K-Means',
@@ -42,6 +55,19 @@ export const quests: Quest[] = [
         image: '/images/projects/sipaten.png',
         imageAlt: 'SIPATEN admin dashboard',
         context: 'Internship · BPS Muara Enim',
+    },
+    {
+        id: 'agribot',
+        title: 'Agribot',
+        subtitle: 'Semi-autonomous plant watering robot',
+        description:
+            'A Raspberry Pi 4 detects plants by color with OpenCV and tells an Arduino Mega when to stop and water them. Includes an Android app for manual control.',
+        categories: ['IoT'],
+        tags: ['Python', 'OpenCV', 'Raspberry Pi', 'Arduino', 'Kotlin'],
+        year: 2026,
+        repoUrl: 'https://github.com/N-VenZ13/robot-penyiram',
+        image: '/images/projects/agribot.jpg',
+        imageAlt: 'Wheeled watering robot next to a phone running its control app',
     },
     {
         id: 'smart-environment-monitor',
@@ -70,5 +96,18 @@ export const quests: Quest[] = [
         image: '/images/projects/smart-electricity-monitor.png',
         imageAlt: 'Electricity monitoring dashboard with voltage, current and power readings',
         context: 'Allbright Project',
+    },
+    {
+        id: 'krsbi-robot',
+        title: 'KRSBI-B Soccer Robot',
+        subtitle: 'Wheeled soccer robot',
+        description:
+            'Led a 15-member team building a wheeled soccer robot. I programmed ball detection with YOLOv8, which sends the ball position to an Arduino that drives the robot.',
+        categories: ['AI', 'IoT'],
+        tags: ['Python', 'YOLOv8', 'Arduino C++'],
+        year: 2025,
+        repoUrl: 'https://github.com/N-VenZ13/KRSBI-B-Kirana-Sriwijaya',
+        image: '/images/projects/krsbi-robot.svg',
+        imageAlt: 'Pixel drawing of a wheeled soccer robot chasing a ball',
     },
 ];

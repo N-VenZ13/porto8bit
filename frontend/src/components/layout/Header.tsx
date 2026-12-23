@@ -6,6 +6,7 @@ export function Header() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     const navLinks = [
+        { name: 'Profile', href: '#profile' },
         { name: 'Quests', href: '#quests' },
         { name: 'Skills', href: '#skills' },
         { name: 'Arcade', href: '#arcade' },
@@ -25,7 +26,7 @@ export function Header() {
                 </a>
 
                 {/* Desktop Navigation */}
-                <nav aria-label="Main" className="hidden md:flex items-center gap-8">
+                <nav aria-label="Main" className="hidden md:flex items-center gap-4 lg:gap-8">
                     {navLinks.map((link) => (
                         <a
                             key={link.name}
@@ -35,7 +36,7 @@ export function Header() {
                             {link.name}
                         </a>
                     ))}
-                    <PixelButton variant="outline" className="text-[10px] md:text-xs px-4 py-2" onClick={() => window.location.href = '#contact'}>
+                    <PixelButton variant="outline" className="hidden lg:inline-flex text-[10px] md:text-xs px-4 py-2" onClick={() => window.location.href = '#contact'}>
                         Connect
                     </PixelButton>
                 </nav>

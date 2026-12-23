@@ -1,53 +1,55 @@
 /** The player character: 14x17 pixel grids assembled from a shared head/torso plus leg poses. */
 
 const COLORS: Record<string, string> = {
-    k: '#1b1b2b', // hair
-    h: '#3d3d5c', // hair shine
+    k: '#241c20', // hair
+    h: '#5a4448', // hair shine
     s: '#f2c49b', // skin
     e: '#101018', // eyes
-    g: '#00ff00', // hoodie
-    d: '#0b9f0b', // hoodie shade
-    w: '#ffffff', // drawstring and shoes
-    b: '#3b5b9d', // jeans
+    g: '#3a4f8c', // uniform shirt
+    d: '#263463', // uniform shade
+    c: '#a3adc9', // collar
+    p: '#b9d3f0', // name tag and badge
+    w: '#ffffff', // shoes
+    b: '#2b2f3d', // trousers
 };
 const OUTLINE = '#eafff0';
 
 const HEAD = [
     '....kkkkkk....',
-    '...kkkhhkkkk..',
-    '..kkkkkkkkkk..',
-    '..kkkkkssskk..',
-    '..kkksssssss..',
+    '...kkhkkhkkk..',
+    '..kkkkkkhkkk..',
+    '..kkhkkkkkkk..',
+    '..kkkskskksk..',
     '..kksssesses..',
     '..ksssssssss..',
     '....sssssss...',
 ];
 const HEAD_BLINK = HEAD.map((row, i) => (i === 5 ? '..kkssssssss..' : row));
 const TORSO = [
-    '...dgggggd....',
-    '..ggggwwggg...',
-    '..ggggggggg...',
+    '...dgcscgd....',
+    '..ggggcgggg...',
+    '..gppgggpgg...',
     '..gdggggggd...',
     '..sdggggggs...',
 ];
 const TORSO_ARMS_UP = [
-    '.s.dgggggd.s..',
-    '.ggggggwwggg..',
-    '...ggggggg....',
+    '.s.dgcscgd.s..',
+    '.gggggcggggg..',
+    '...ppgggpg....',
     '...dggggggd...',
     '...dggggggd...',
 ];
 const TORSO_ATTACK = [
-    '...dgggggd....',
-    '..ggggwwgggggs',
-    '..ggggggggg...',
+    '...dgcscgd....',
+    '..ggggcggggggs',
+    '..gppgggpgg...',
     '..gdgggggg....',
     '..sdgggggg....',
 ];
 const TORSO_GUARD = [
-    '...dgggggd....',
-    '..ggggwwgggg..',
-    '..gggggggggs..',
+    '...dgcscgd....',
+    '..ggggcggggg..',
+    '..gppgggpggs..',
     '...dggggggds..',
     '...dgggggg....',
 ];
