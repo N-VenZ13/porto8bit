@@ -16,6 +16,7 @@ export function PixelCard({ children, variant = 'default', className, ...props }
 
     return (
         <div
+            data-platform
             className={cn(
                 "relative rounded-sm p-4 md:p-6 shadow-lg backdrop-blur-sm transition-colors duration-300",
                 variants[variant],

@@ -92,3 +92,62 @@
     pointer-events: none;
   }
 }
+
+/* Explore mode: character, floating blocks and speech bubble drawn over the page. */
+@layer components {
+  .explorer-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 35;
+  }
+
+  .explorer-layer > canvas,
+  .explorer-layer > div,
+  .explorer-step {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .explorer-sprite {
+    image-rendering: pixelated;
+    z-index: 2;
+  }
+
+  .explorer-step {
+    height: 12px;
+    background: repeating-linear-gradient(90deg, #0b9f0b 0 10px, #042f1a 10px 12px);
+    border-top: 3px solid #00ff00;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.6);
+  }
+
+  .explorer-bubble {
+    z-index: 3;
+    max-width: 260px;
+    padding: 6px 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: 'VT323', monospace;
+    font-size: 20px;
+    line-height: 1;
+    color: #000;
+    background: #ffd60a;
+    border: 2px solid #000;
+  }
+
+  .explorer-dust {
+    width: 6px;
+    height: 6px;
+    background: #eafff0;
+  }
+
+  [data-explore-active] {
+    outline: 3px dashed #ffd60a;
+    outline-offset: 2px;
+  }
+}

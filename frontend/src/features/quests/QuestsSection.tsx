@@ -58,7 +58,7 @@ export function QuestsSection() {
 
             <div className="space-y-12">
                 {visibleQuests.map((quest) => (
-                    <PixelCard key={quest.id} className="p-0 overflow-hidden flex flex-col lg:flex-row group">
+                    <PixelCard key={quest.id} data-explore-area="quest" data-explore-label={`Open ${quest.title}`} className="p-0 overflow-hidden flex flex-col lg:flex-row group">
 
                         {/* Project Image Area */}
                         <div className="lg:w-2/5 h-64 lg:h-auto relative overflow-hidden bg-black">

@@ -1,0 +1,82 @@
+/** The player character: 14x17 pixel grids assembled from a shared head/torso plus leg poses. */
+
+const COLORS: Record<string, string> = {
+    k: '#1b1b2b', // hair
+    h: '#3d3d5c', // hair shine
+    s: '#f2c49b', // skin
+    e: '#101018', // eyes
+    g: '#00ff00', // hoodie
+    d: '#0b9f0b', // hoodie shade
+    w: '#ffffff', // drawstring and shoes
+    b: '#3b5b9d', // jeans
+};
+const OUTLINE = '#eafff0';
+
+const HEAD = [
+    '....kkkkkk....',
+    '...kkkhhkkkk..',
+    '..kkkkkkkkkk..',
+    '..kkkkkssskk..',
+    '..kkksssssss..',
+    '..kksssesses..',
+    '..ksssssssss..',
+    '....sssssss...',
+];
+const HEAD_BLINK = HEAD.map((row, i) => (i === 5 ? '..kkssssssss..' : row));
+const TORSO = [
+    '...dgggggd....',
+    '..ggggwwggg...',
+    '..ggggggggg...',
+    '..gdggggggd...',
+    '..sdggggggs...',
+];
+const TORSO_ARMS_UP = [
+    '.s.dgggggd.s..',
+    '.ggggggwwggg..',
+    '...ggggggg....',
+    '...dggggggd...',
+    '...dggggggd...',
+];
+const LEGS_STAND = ['...bbbbbbb....', '...bbb.bbb....', '...bbb.bbb....', '...www.www....'];
+const LEGS_STRIDE = ['...bbbbbbb....', '..bbbb.bbbb...', '..bb.....bbb..', '..ww.....www..'];
+const LEGS_PASS = ['...bbbbbbb....', '....bbbbb.....', '....bbbb......', '....wwww......'];
+const LEGS_JUMP = ['...bbbbbbb....', '..bbbb.bbbb...', '..ww...bbb....', '........www...'];
+
+const FRAMES = {
+    idle: [...HEAD, ...TORSO, ...LEGS_STAND],
+    blink: [...HEAD_BLINK, ...TORSO, ...LEGS_STAND],
+    run1: [...HEAD, ...TORSO, ...LEGS_STRIDE],
+    run2: [...HEAD, ...TORSO, ...LEGS_PASS],
+    jump: [...HEAD, ...TORSO, ...LEGS_JUMP],
+    fall: [...HEAD, ...TORSO_ARMS_UP, ...LEGS_JUMP],
+};
+
+export type FrameName = keyof typeof FRAMES;
+
+const GRID_W = 14;
+const GRID_H = 17;
+/** Canvas size includes a 1px outline so the character reads on any background. */
+export const SPRITE_W = GRID_W + 2;
+export const SPRITE_H = GRID_H + 2;
+
+export function drawFrame(ctx: CanvasRenderingContext2D, name: FrameName, facing: 1 | -1): void {
+    const grid = FRAMES[name];
+    const px = (x: number) => (facing === 1 ? x + 1 : SPRITE_W - 2 - x);
+
+    ctx.clearRect(0, 0, SPRITE_W, SPRITE_H);
+    const paint = (dx: number, dy: number, outline: boolean) => {
+        for (let y = 0; y < GRID_H; y++) {
+            for (let x = 0; x < GRID_W; x++) {
+                const color = COLORS[grid[y][x]];
+                if (!color) continue;
+                ctx.fillStyle = outline ? OUTLINE : color;
+                ctx.fillRect(px(x) + dx, y + 1 + dy, 1, 1);
+            }
+        }
+    };
+    paint(1, 0, true);
+    paint(-1, 0, true);
+    paint(0, 1, true);
+    paint(0, -1, true);
+    paint(0, 0, false);
+}

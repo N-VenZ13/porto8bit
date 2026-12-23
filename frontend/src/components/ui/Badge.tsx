@@ -17,6 +17,7 @@ export function Badge({ children, icon, variant = 'equipped', className, ...prop
 
     return (
         <span
+            data-platform
             className={cn(
                 "inline-flex items-center gap-2 px-3 py-1.5 font-pixel text-[8px] md:text-[10px] uppercase shadow-sm pixel-corners",
                 variants[variant],

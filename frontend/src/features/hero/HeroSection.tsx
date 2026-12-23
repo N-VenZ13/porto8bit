@@ -4,7 +4,12 @@ import { Badge } from '../../components/ui/Badge';
 import { Play, Download, User } from 'lucide-react';
 import { profile } from '../../data/profile';
 
-export function HeroSection() {
+interface HeroSectionProps {
+    exploring: boolean;
+    onToggleExplore: () => void;
+}
+
+export function HeroSection({ exploring, onToggleExplore }: HeroSectionProps) {
     return (
         <section id="top" className="min-h-[80vh] flex flex-col md:flex-row items-center justify-between gap-12 py-12">
             <div className="flex-1 space-y-8">
@@ -32,8 +37,8 @@ export function HeroSection() {
                 </div>
 
                 <div className="flex flex-wrap gap-4 pt-4">
-                    <PixelButton variant="primary" icon={<Play className="w-4 h-4 fill-current" />} onClick={() => { window.location.href = '#quests'; }}>
-                        Start Game
+                    <PixelButton variant="primary" icon={<Play className="w-4 h-4 fill-current" />} onClick={onToggleExplore}>
+                        {exploring ? 'Exit Game' : 'Start Game'}
                     </PixelButton>
                     {profile.cv ? (
                         <a
@@ -62,7 +67,7 @@ export function HeroSection() {
             </div>
 
             <div className="flex-1 flex justify-center md:justify-end w-full relative">
-                <div className="relative w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96">
+                <div data-platform className="relative w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96">
                     {/* Avatar Container Frame */}
                     <div className="absolute inset-0 bg-dark-emerald/20 border-4 border-dark-emerald rotate-3 transform transition-transform hover:rotate-0 duration-300"></div>
                     <div className="absolute inset-0 bg-black border-4 border-neon-green -rotate-3 transform transition-transform hover:rotate-0 duration-300 overflow-hidden flex items-center justify-center pixel-corners bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-dark-emerald/40 to-black">

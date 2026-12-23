@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { HoldButton } from '../../components/ui/HoldButton';
+import { announceArcade } from '../explorer/arcadeEvent';
 import { BugHunterGame } from './game/engine';
 import { bindKeyboard } from './game/input';
 import { loadHighScore } from './game/storage';
@@ -18,39 +20,6 @@ function PixelHeart({ filled }: { filled: boolean }) {
                 strokeWidth={filled ? 0 : 0.6}
             />
         </svg>
-    );
-}
-
-interface HoldButtonProps {
-    label: string;
-    ariaLabel: string;
-    onHold: (pressed: boolean) => void;
-    className?: string;
-}
-
-/** Touch button that stays "pressed" while a finger is down on it. */
-function HoldButton({ label, ariaLabel, onHold: set, className = '' }: HoldButtonProps) {
-    return (
-        <button
-            type="button"
-            aria-label={ariaLabel}
-            onPointerDown={(e) => {
-                e.preventDefault();
-                try {
-                    e.currentTarget.setPointerCapture(e.pointerId);
-                } catch {
-                    // Pointer already gone; the button still works without capture.
-                }
-                set(true);
-            }}
-            onPointerUp={() => set(false)}
-            onPointerCancel={() => set(false)}
-            onLostPointerCapture={() => set(false)}
-            onContextMenu={(e) => e.preventDefault()}
-            className={`touch-none select-none font-pixel text-sm py-5 border-2 pixel-corners active:translate-y-0.5 ${className}`}
-        >
-            {label}
-        </button>
     );
 }
 
@@ -76,6 +45,7 @@ export default function BugHunter() {
             onStateChange: (next, result) => {
                 setState(next);
                 setSummary(result);
+                announceArcade(next === 'playing');
             },
         });
         gameRef.current = game;
@@ -90,6 +60,7 @@ export default function BugHunter() {
 
         return () => {
             unbindKeys();
+            announceArcade(false);
             document.removeEventListener('visibilitychange', onVisibility);
             window.removeEventListener('blur', onBlur);
             game.destroy();
@@ -156,7 +127,7 @@ export default function BugHunter() {
             </div>
 
             {/* Screen */}
-            <div ref={screenRef} className="relative border-4 border-neon-green bg-black shadow-[0_0_24px_rgba(0,255,0,0.25)]">
+            <div ref={screenRef} data-platform data-explore-area="screen" data-explore-label="Play Bug Hunter" className="relative border-4 border-neon-green bg-black shadow-[0_0_24px_rgba(0,255,0,0.25)]">
                 <canvas
                     ref={canvasRef}
                     width={WIDTH}
@@ -224,7 +195,7 @@ export default function BugHunter() {
                     <HoldButton label="▶" ariaLabel="Move right" onHold={setControl('right')} className="border-gray-500 text-white bg-gray-900" />
                 </div>
             ) : (
-                <p className="mt-4 font-vt323 text-lg md:text-xl text-gray-400 text-center">
+                <p data-no-platform className="mt-4 font-vt323 text-lg md:text-xl text-gray-400 text-center">
                     ← → move · SPACE fire · P pause
                 </p>
             )}
