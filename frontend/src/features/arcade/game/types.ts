@@ -1,6 +1,9 @@
 import type { GameCallbacks, GameSummary } from '../shared/types';
 
-export type EnemyKind = 'bug' | '404' | 'leak' | 'boss';
+export type GameMode = 'story' | 'invaders';
+
+/** day1-day4 are contribution days, from quiet to busiest. */
+export type EnemyKind = 'bug' | '404' | 'leak' | 'boss' | 'day1' | 'day2' | 'day3' | 'day4';
 
 export interface Rect {
     x: number;
@@ -53,6 +56,7 @@ export interface HudState {
     score: number;
     hi: number;
     wave: number;
+    waves: number;
     lives: number;
 }
 

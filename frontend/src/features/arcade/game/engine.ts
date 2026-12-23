@@ -1,7 +1,7 @@
 import {
     COLORS,
     DANGER_Y,
-    HI_KEY,
+    HI_KEYS,
     INVULNERABLE_TIME,
     PATCH_SPEED,
     PLAYER_FIRE_COOLDOWN,
@@ -14,8 +14,11 @@ import { HEIGHT, PIXEL_FONT, WIDTH } from '../shared/screen';
 import { getSprite, spriteSize } from './sprites';
 import { loadHighScore, saveHighScore } from '../shared/highScore';
 import type { ArcadeGame, GameState } from '../shared/types';
-import type { BugHunterCallbacks, BugHunterSummary, Bullet, Enemy, EnemyKind, InputState, Particle, Rect } from './types';
-import { ENEMY_STATS, WAVES, type WaveDef } from './waves';
+import { LEVEL_COLORS } from '../shared/levels';
+import { loadContributions, snapshotWeeks } from '../snake/contributions';
+import { buildInvaderWaves } from './invaders';
+import type { BugHunterCallbacks, BugHunterSummary, Bullet, Enemy, EnemyKind, GameMode, InputState, Particle, Rect } from './types';
+import { ENEMY_STATS, WAVES, type GridCell, type WaveDef } from './waves';
 
 interface Star {
     x: number;
@@ -28,7 +31,17 @@ const ENEMY_COLORS: Record<EnemyKind, string> = {
     '404': '#ffd60a',
     leak: '#b15cff',
     boss: '#ff9f1c',
+    day1: LEVEL_COLORS[1],
+    day2: LEVEL_COLORS[2],
+    day3: LEVEL_COLORS[3],
+    day4: LEVEL_COLORS[4],
 };
+
+/** Calendar formations: distance between days, and the size of their sprites. */
+const GRID_X = 16;
+const GRID_Y = 13;
+const DAY_W = 11;
+const DAY_H = 7;
 
 const overlaps = (a: Rect, b: Rect) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
@@ -59,7 +72,10 @@ export class BugHunterGame implements ArcadeGame {
     private readonly stars: Star[];
 
     private score = 0;
-    private hi = loadHighScore(HI_KEY);
+    private mode: GameMode = 'story';
+    private waves: WaveDef[] = WAVES;
+    private weeks = snapshotWeeks;
+    private hi = loadHighScore(HI_KEYS.story);
     private hiAtStart = this.hi;
     private lives = START_LIVES;
     private waveIndex = 0;
@@ -104,8 +120,9 @@ export class BugHunterGame implements ArcadeGame {
     start(): void {
         this.score = 0;
         this.lives = START_LIVES;
-        this.hi = loadHighScore(HI_KEY);
+        this.hi = loadHighScore(HI_KEYS[this.mode]);
         this.hiAtStart = this.hi;
+        this.waves = this.wavesFor(this.mode);
         this.bullets = [];
         this.particles = [];
         this.player.x = (WIDTH - this.player.w) / 2;
@@ -116,6 +133,28 @@ export class BugHunterGame implements ArcadeGame {
         this.loadWave(0);
         this.setState('playing');
         this.runLoop();
+    }
+
+    /** Switch between the bug story and the contribution graph; ends any run in progress. */
+    setMode(mode: GameMode): void {
+        if (mode === this.mode) return;
+        this.mode = mode;
+        this.waves = this.wavesFor(mode);
+        this.score = 0;
+        this.lives = START_LIVES;
+        this.waveIndex = 0;
+        this.hi = loadHighScore(HI_KEYS[mode]);
+        this.hiAtStart = this.hi;
+        this.resetInput();
+        this.emitHud();
+        this.setState('title');
+        this.render();
+        // The next run uses the latest graph; until it arrives the saved one will do.
+        if (mode === 'invaders') void loadContributions().then((weeks) => (this.weeks = weeks));
+    }
+
+    private wavesFor(mode: GameMode): WaveDef[] {
+        return mode === 'story' ? WAVES : buildInvaderWaves(this.weeks);
     }
 
     pause(): void {
@@ -194,12 +233,12 @@ export class BugHunterGame implements ArcadeGame {
     // ---------------------------------------------------------------- waves
 
     private get wave(): WaveDef {
-        return WAVES[this.waveIndex];
+        return this.waves[this.waveIndex];
     }
 
     private loadWave(index: number): void {
         this.waveIndex = index;
-        const def = WAVES[index];
+        const def = this.waves[index];
         this.enemies = [];
         this.bullets = this.bullets.filter((b) => b.from === 'player');
         this.formationX = 0;
@@ -215,6 +254,9 @@ export class BugHunterGame implements ArcadeGame {
                 this.enemies.push(this.makeEnemy(kind, left + col * spacingX - size.w / 2, def.top + row * spacingY, true));
             }
         });
+        for (const cell of def.cells ?? []) {
+            if (cell.kind) this.enemies.push(this.makeEnemy(cell.kind, this.cellX(def, cell), def.top + cell.row * GRID_Y, true));
+        }
         this.formationTotal = Math.max(1, this.enemies.length);
 
         for (let i = 0; i < def.zippers; i++) this.spawnZipper();
@@ -225,8 +267,12 @@ export class BugHunterGame implements ArcadeGame {
 
         this.enemyFireTimer = def.fireInterval;
         this.zipperTimer = def.zipperSpawnEvery;
-        this.showBanner(def.boss ? 'WAVE 3: PRODUCTION BUG!' : `WAVE ${index + 1}`);
+        this.showBanner(def.banner ?? `WAVE ${index + 1}`);
         this.emitHud();
+    }
+
+    private cellX(def: WaveDef, cell: GridCell): number {
+        return Math.round((WIDTH - (def.cols - 1) * GRID_X - DAY_W) / 2) + cell.col * GRID_X;
     }
 
     private checkWaveClear(): void {
@@ -234,7 +280,7 @@ export class BugHunterGame implements ArcadeGame {
         const bonus = 100 * (this.waveIndex + 1);
         this.addScore(bonus);
         this.bullets = [];
-        if (this.waveIndex === WAVES.length - 1) {
+        if (this.waveIndex === this.waves.length - 1) {
             this.endGame(true);
             return;
         }
@@ -481,7 +527,7 @@ export class BugHunterGame implements ArcadeGame {
     }
 
     private endGame(won: boolean): void {
-        if (this.score > this.hiAtStart) saveHighScore(HI_KEY, this.score);
+        if (this.score > this.hiAtStart) saveHighScore(HI_KEYS[this.mode], this.score);
         this.resetInput();
         this.setState(won ? 'won' : 'lost');
     }
@@ -509,7 +555,7 @@ export class BugHunterGame implements ArcadeGame {
     }
 
     private emitHud(): void {
-        this.callbacks.onHud({ score: this.score, hi: this.hi, wave: this.waveIndex + 1, lives: this.lives });
+        this.callbacks.onHud({ score: this.score, hi: this.hi, wave: this.waveIndex + 1, waves: this.waves.length, lives: this.lives });
     }
 
     // ---------------------------------------------------------------- rendering
@@ -540,6 +586,15 @@ export class BugHunterGame implements ArcadeGame {
 
         ctx.fillStyle = COLORS.danger;
         for (let x = 0; x < WIDTH; x += 6) ctx.fillRect(x, DANGER_Y, 3, 1);
+
+        // Days without commits drift along with the formation as faint dots.
+        ctx.fillStyle = COLORS.quietDay;
+        for (const cell of this.wave.cells ?? []) {
+            if (cell.kind) continue;
+            const x = this.cellX(this.wave, cell) + this.formationX + DAY_W / 2 - 1;
+            const y = this.wave.top + cell.row * GRID_Y + this.formationY + DAY_H / 2 - 1;
+            ctx.fillRect(Math.round(x), Math.round(y), 2, 2);
+        }
 
         const frame = Math.floor(this.clock * 2.5) % 2;
         for (const e of this.enemies) {
@@ -585,16 +640,29 @@ export class BugHunterGame implements ArcadeGame {
 
     private renderTitle(): void {
         const ctx = this.ctx;
-        this.text('BUG HUNTER', WIDTH / 2, 40, 16, COLORS.accent);
-        this.text('SHIP CLEAN CODE', WIDTH / 2, 62, 8, '#9ca3af');
+        const story = this.mode === 'story';
+        if (story) this.text('BUG HUNTER', WIDTH / 2, 40, 16, COLORS.accent);
+        else {
+            this.text('CONTRIBUTION', WIDTH / 2, 28, 16, COLORS.accent);
+            this.text('INVADERS', WIDTH / 2, 47, 16, COLORS.accent);
+        }
+        this.text(story ? 'SHIP CLEAN CODE' : 'EVERY ALIEN IS A REAL COMMIT DAY', WIDTH / 2, story ? 62 : 67, 8, '#9ca3af');
 
-        const legend: { kind: EnemyKind; label: string }[] = [
-            { kind: 'bug', label: 'BUG     1 HIT' },
-            { kind: '404', label: '404     FAST' },
-            { kind: 'leak', label: 'LEAK    3 HITS' },
-        ];
+        const legend: { kind: EnemyKind; label: string }[] = story
+            ? [
+                  { kind: 'bug', label: 'BUG     1 HIT' },
+                  { kind: '404', label: '404     FAST' },
+                  { kind: 'leak', label: 'LEAK    3 HITS' },
+              ]
+            : [
+                  { kind: 'day1', label: 'QUIET   1 HIT' },
+                  { kind: 'day2', label: 'GOOD    1 HIT' },
+                  { kind: 'day3', label: 'BUSY    2 HITS' },
+                  { kind: 'day4', label: 'BEST    3 HITS' },
+              ];
+        const gap = story ? 22 : 18;
         legend.forEach((row, i) => {
-            const y = 92 + i * 22;
+            const y = 92 + i * gap;
             const sprite = getSprite(row.kind, 0);
             ctx.drawImage(sprite, 92 - Math.round(sprite.width / 2), y - Math.round(sprite.height / 2));
             ctx.font = `8px ${PIXEL_FONT}`;
@@ -603,6 +671,6 @@ export class BugHunterGame implements ArcadeGame {
             ctx.fillStyle = COLORS.text;
             ctx.fillText(row.label, 112, y);
         });
-        this.text('WAVE 3: ??? BOSS', WIDTH / 2, 160, 8, '#ff9f1c');
+        this.text(story ? 'WAVE 3: ??? BOSS' : '4 WAVES = 4 QUARTERS OF THE YEAR', WIDTH / 2, story ? 160 : 168, 8, '#ff9f1c');
     }
 }

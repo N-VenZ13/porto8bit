@@ -222,7 +222,7 @@ export class ExplorerGame {
             }, REMEASURE_DELAY_MS);
         };
         const mutations = new MutationObserver(schedule);
-        mutations.observe(this.main, { childList: true, subtree: true });
+        mutations.observe(this.main, { childList: true, subtree: true, attributeFilter: ['data-explore-label'] });
         this.observers.push(mutations);
         if ('ResizeObserver' in window) {
             const resize = new ResizeObserver(schedule);
@@ -235,7 +235,7 @@ export class ExplorerGame {
         const standing = this.ground;
         this.world = this.measure();
         this.x = this.clampX(this.x);
-        this.target = this.target && (this.world.targets.find((t) => t.el === this.target?.el) ?? null);
+        this.setTarget(this.world.targets.find((t) => t.el === this.target?.el) ?? null);
         if (!standing) return;
         // Stay put if the platform is still about where it was, otherwise fall naturally.
         this.ground = this.world.platforms.find((p) => Math.abs(p.y - standing.y) < 24 && this.isOver(p)) ?? null;

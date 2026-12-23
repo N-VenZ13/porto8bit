@@ -2,12 +2,13 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { SectionHeading } from '../../components/ui/SectionHeading';
 
-type GameId = 'bug-hunter' | 'commit-snake';
+type GameId = 'bug-hunter' | 'commit-snake' | 'commit-world';
 
 // Each game lives in its own chunk and is only downloaded when it is about to be shown.
 const GAMES = {
     'bug-hunter': lazy(() => import('./BugHunter')),
     'commit-snake': lazy(() => import('./CommitSnake')),
+    'commit-world': lazy(() => import('./CommitWorld')),
 };
 
 /** 11x8 pixel icons drawn as SVG paths. */
@@ -27,6 +28,20 @@ const CABINETS: { id: GameId; name: string; genre: string; icon: ReactNode }[] =
                 <path fill="#00ff00" d="M0 6h5v2H0zM3 3h2v3H3zM5 3h4v1H5zM5 4h4v1H5zM7 1h2v2H7z" />
                 <path fill="#eafff0" d="M7 0h3v2H7z" />
                 <path fill="#ffd60a" d="M10 5h1v1h-1z" />
+            </>
+        ),
+    },
+    {
+        id: 'commit-world',
+        name: 'Commit World',
+        genre: 'Platformer',
+        icon: (
+            <>
+                <path fill="#00ff00" d="M0 6h3v1H0zM3 4h3v1H3zM8 6h3v1H8z" />
+                <path fill="#1c6b35" d="M0 7h3v1H0zM3 5h3v3H3zM8 7h3v1H8z" />
+                <path fill="#ffd60a" d="M4 1h1v2H4zM1 3h1v2H1z" />
+                <path fill="#ffffff" d="M9 1h1v5H9z" />
+                <path fill="#ff4d4d" d="M7 1h2v2H7z" />
             </>
         ),
     },
@@ -75,7 +90,7 @@ export function ArcadeSection() {
                 statusLabel="INSERT COIN"
             />
 
-            <div role="group" aria-label="Choose a game" className="max-w-2xl mx-auto grid grid-cols-2 gap-3 md:gap-4 mb-8">
+            <div role="group" aria-label="Choose a game" className="max-w-2xl mx-auto grid grid-cols-3 gap-2 md:gap-4 mb-8">
                 {CABINETS.map(({ id, name, genre, icon }) => {
                     const active = id === selected;
                     return (
@@ -85,7 +100,7 @@ export function ArcadeSection() {
                             aria-pressed={active}
                             data-explore-label={active ? name : `Switch to ${name}`}
                             onClick={() => setSelected(id)}
-                            className={`flex items-center gap-3 p-3 md:p-4 border-2 text-left transition-colors ${active ? 'border-neon-green bg-dark-emerald/60' : 'border-gray-700 bg-black/60 hover:border-white'}`}
+                            className={`flex flex-col md:flex-row items-center gap-2 md:gap-3 p-2 py-3 md:p-3 border-2 text-center md:text-left transition-colors ${active ? 'border-neon-green bg-dark-emerald/60' : 'border-gray-700 bg-black/60 hover:border-white'}`}
                         >
                             <svg viewBox="0 0 11 8" className="w-8 md:w-11 shrink-0" shapeRendering="crispEdges" aria-hidden="true">
                                 {icon}

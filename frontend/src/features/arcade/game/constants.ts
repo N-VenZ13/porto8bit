@@ -17,10 +17,14 @@ export const COLORS = {
     patch: '#00ff00',
     error: '#ff4d4d',
     danger: 'rgba(255, 77, 77, 0.25)',
+    quietDay: '#1d3a5c',
     text: '#ffffff',
     accent: '#00ff00',
     bossBar: '#ff4d4d',
     bossBarBg: '#3a0d0d',
 } as const;
 
-export const HI_KEY = 'venz13:bug-hunter:hi';
+export const HI_KEYS = {
+    story: 'venz13:bug-hunter:hi',
+    invaders: 'venz13:contribution-invaders:hi',
+} as const;

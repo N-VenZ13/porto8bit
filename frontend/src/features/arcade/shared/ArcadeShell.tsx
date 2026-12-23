@@ -49,6 +49,8 @@ interface ArcadeShellProps {
     summary: GameSummary | null;
     won: Ending;
     lost: Ending;
+    /** Optional choices shown above the HUD, such as game modes. */
+    options?: ReactNode;
     hud: ReactNode;
     /** Touch buttons or a keyboard hint shown under the screen. */
     controls: ReactNode;
@@ -60,12 +62,13 @@ const startButton = 'font-pixel text-xs bg-neon-green text-black px-5 py-3 pixel
 
 /** The cabinet around a game: HUD, screen, start/pause/game-over overlays and controls. */
 export function ArcadeShell(props: ArcadeShellProps) {
-    const { name, containerRef, screenRef, canvasRef, state, summary, won, lost, hud, controls, onStart, onResume } = props;
+    const { name, containerRef, screenRef, canvasRef, state, summary, won, lost, options, hud, controls, onStart, onResume } = props;
     const ending = state === 'won' ? won : state === 'lost' ? lost : null;
     const announcement = ending ? `${ending.title}. Score ${summary?.score ?? 0}.` : state === 'paused' ? 'Game paused.' : '';
 
     return (
         <div ref={containerRef} className="max-w-2xl mx-auto">
+            {options}
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-3 font-pixel text-[10px] md:text-xs">{hud}</div>
 
             <div

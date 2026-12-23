@@ -3,6 +3,9 @@
  * palette; '.' is transparent. Sprites are rendered once into offscreen canvases and cached.
  */
 
+import { LEVEL_COLORS } from '../shared/levels';
+import type { EnemyKind } from './types';
+
 type Palette = Record<string, string>;
 
 interface SpriteDef {
@@ -12,7 +15,7 @@ interface SpriteDef {
     scale?: number;
 }
 
-export type SpriteName = 'player' | 'bug' | '404' | 'leak' | 'boss';
+export type SpriteName = 'player' | EnemyKind;
 
 const GREEN: Palette = { g: '#00ff00', d: '#0b8f0b', w: '#ffffff' };
 const RED: Palette = { r: '#ff4d4d', o: '#ff9f1c', w: '#ffffff', k: '#1a0000', y: '#ffd60a' };
@@ -31,7 +34,37 @@ function build404(): string[] {
     return [edge, ...inner, edge];
 }
 
+const dayPalette = (level: number): Palette => ({ g: LEVEL_COLORS[level], w: '#ffffff' });
+
 const SPRITES: Record<SpriteName, SpriteDef> = {
+    day1: {
+        palette: { g: '#2f9a50', w: '#ffffff' },
+        frames: [
+            ['....ggg....', '..ggggggg..', '.ggwgggwgg.', '.ggggggggg.', '...g...g...', '..g.....g..', '.g.......g.'],
+            ['....ggg....', '..ggggggg..', '.ggwgggwgg.', '.ggggggggg.', '...g...g...', '...g...g...', '..g.....g..'],
+        ],
+    },
+    day2: {
+        palette: dayPalette(2),
+        frames: [
+            ['.g.......g.', '..ggggggg..', '.ggwgggwgg.', 'ggggggggggg', 'g.ggggggg.g', 'g.g.....g.g', '...gg.gg...'],
+            ['.g.......g.', 'g.ggggggg.g', 'gggwgggwggg', 'ggggggggggg', '..ggggggg..', '..g.....g..', '.g.......g.'],
+        ],
+    },
+    day3: {
+        palette: dayPalette(3),
+        frames: [
+            ['g...ggg...g', '.g.ggggg.g.', '..ggggggg..', '.ggwgggwgg.', 'ggggggggggg', '.gg.ggg.gg.', 'gg.......gg'],
+            ['....ggg....', 'gg.ggggg.gg', '..ggggggg..', '.ggwgggwgg.', 'ggggggggggg', '.gg.ggg.gg.', '..gg...gg..'],
+        ],
+    },
+    day4: {
+        palette: dayPalette(4),
+        frames: [
+            ['g.g.g.g.g.g', '.ggggggggg.', 'ggwwgggwwgg', 'ggwwgggwwgg', 'ggggggggggg', '.g.ggggg.g.', 'g...g.g...g'],
+            ['.g.g.g.g.g.', '.ggggggggg.', 'ggwwgggwwgg', 'ggwwgggwwgg', 'ggggggggggg', '.g.ggggg.g.', '.g.g...g.g.'],
+        ],
+    },
     player: {
         palette: GREEN,
         frames: [

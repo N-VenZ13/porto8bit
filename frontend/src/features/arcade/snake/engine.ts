@@ -1,4 +1,5 @@
 import { loadHighScore, saveHighScore } from '../shared/highScore';
+import { LEVEL_COLORS, LEVEL_POINTS } from '../shared/levels';
 import { HEIGHT, PIXEL_FONT, WIDTH } from '../shared/screen';
 import type { ArcadeGame, GameCallbacks, GameState, GameSummary } from '../shared/types';
 import { loadContributions, snapshotWeeks } from './contributions';
@@ -52,7 +53,6 @@ const START_ROW = 10;
 const START_LENGTH = 4;
 
 const READY_TIME = 1;
-const POINTS = [0, 10, 20, 30, 50];
 const LIFE_BONUS = 100;
 /** Speed in cells per second at the start and end of a round; a merge conflict block appears every few commit days. */
 export const ROUNDS = [
@@ -63,7 +63,6 @@ export const ROUNDS = [
 const CONFLICT_CLEARANCE = 6;
 const CONFLICT_WARNING = 1.2;
 
-const LEVEL_COLORS = ['#0d1b2e', '#1c6b35', '#23a148', '#5fe07a', '#d8ff5c'];
 const COLORS = {
     bg: '#050d1a',
     lane: '#071222',
@@ -289,7 +288,7 @@ export class CommitSnakeGame implements ArcadeGame {
         this.food.delete(keyOf(head));
         // Busy days are worth more, but they also make the snake longer.
         this.grow += level;
-        const points = POINTS[level] ?? POINTS[1];
+        const points = LEVEL_POINTS[level] ?? LEVEL_POINTS[1];
         this.score += points;
         this.popup = { text: `+${points}`, x: head.x, y: head.y, life: 0.6 };
         if (this.food.size === 0) {
