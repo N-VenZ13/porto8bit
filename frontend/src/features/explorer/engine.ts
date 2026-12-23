@@ -339,7 +339,9 @@ export class ExplorerGame {
             return this.x > t.left - reach && this.x < t.right + reach && this.y > t.top - reach && top < t.bottom + reach;
         });
         const exact = near.filter((t) => !t.area);
-        const pool = exact.length > 0 ? exact : near;
+        // What the character stands on wins over things it merely touches.
+        const under = this.ground ? near.filter((t) => Math.abs(t.top - this.y) <= 4) : [];
+        const pool = [under, exact, near].find((list) => list.length > 0) ?? [];
         this.setTarget(pool.length > 0 ? pool.reduce((a, b) => (distance(b) < distance(a) ? b : a)) : null);
     }
 

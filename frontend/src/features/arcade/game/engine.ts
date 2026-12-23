@@ -1,20 +1,20 @@
 import {
     COLORS,
     DANGER_Y,
-    HEIGHT,
+    HI_KEY,
     INVULNERABLE_TIME,
     PATCH_SPEED,
-    PIXEL_FONT,
     PLAYER_FIRE_COOLDOWN,
     PLAYER_SPEED,
     PLAYER_Y,
     START_LIVES,
     WAVE_BANNER_TIME,
-    WIDTH,
 } from './constants';
+import { HEIGHT, PIXEL_FONT, WIDTH } from '../shared/screen';
 import { getSprite, spriteSize } from './sprites';
-import { loadHighScore, saveHighScore } from './storage';
-import type { Bullet, Enemy, EnemyKind, GameCallbacks, GameState, GameSummary, InputState, Particle, Rect } from './types';
+import { loadHighScore, saveHighScore } from '../shared/highScore';
+import type { ArcadeGame, GameState } from '../shared/types';
+import type { BugHunterCallbacks, BugHunterSummary, Bullet, Enemy, EnemyKind, InputState, Particle, Rect } from './types';
 import { ENEMY_STATS, WAVES, type WaveDef } from './waves';
 
 interface Star {
@@ -37,12 +37,12 @@ const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
  * Bug Hunter: a small Space-Invaders-style shooter. The class owns the game loop and
  * all game state; React only renders the HUD and overlays from the callbacks.
  */
-export class BugHunterGame {
+export class BugHunterGame implements ArcadeGame {
     /** Written by keyboard/touch handlers, read every frame. */
     readonly input: InputState = { left: false, right: false, fire: false };
 
     private readonly ctx: CanvasRenderingContext2D;
-    private readonly callbacks: GameCallbacks;
+    private readonly callbacks: BugHunterCallbacks;
 
     private state: GameState = 'title';
     private raf = 0;
@@ -59,7 +59,7 @@ export class BugHunterGame {
     private readonly stars: Star[];
 
     private score = 0;
-    private hi = loadHighScore();
+    private hi = loadHighScore(HI_KEY);
     private hiAtStart = this.hi;
     private lives = START_LIVES;
     private waveIndex = 0;
@@ -75,7 +75,7 @@ export class BugHunterGame {
     private bannerTime = 0;
     private nextWavePending = false;
 
-    constructor(canvas: HTMLCanvasElement, callbacks: GameCallbacks) {
+    constructor(canvas: HTMLCanvasElement, callbacks: BugHunterCallbacks) {
         const ctx = canvas.getContext('2d');
         if (!ctx) throw new Error('Canvas 2D is not supported');
         canvas.width = WIDTH;
@@ -104,7 +104,7 @@ export class BugHunterGame {
     start(): void {
         this.score = 0;
         this.lives = START_LIVES;
-        this.hi = loadHighScore();
+        this.hi = loadHighScore(HI_KEY);
         this.hiAtStart = this.hi;
         this.bullets = [];
         this.particles = [];
@@ -481,7 +481,7 @@ export class BugHunterGame {
     }
 
     private endGame(won: boolean): void {
-        if (this.score > this.hiAtStart) saveHighScore(this.score);
+        if (this.score > this.hiAtStart) saveHighScore(HI_KEY, this.score);
         this.resetInput();
         this.setState(won ? 'won' : 'lost');
     }
@@ -494,7 +494,7 @@ export class BugHunterGame {
         this.input.fire = false;
     }
 
-    private summary(): GameSummary {
+    private summary(): BugHunterSummary {
         return {
             score: this.score,
             hi: this.hi,

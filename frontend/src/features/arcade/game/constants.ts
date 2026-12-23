@@ -1,6 +1,4 @@
-/** Internal canvas resolution. The canvas is scaled up with CSS (pixelated). */
-export const WIDTH = 320;
-export const HEIGHT = 240;
+import { HEIGHT } from '../shared/screen';
 
 export const PLAYER_Y = HEIGHT - 22;
 /** Enemies whose bottom edge crosses this line cost the player a life. */
@@ -25,4 +23,4 @@ export const COLORS = {
     bossBarBg: '#3a0d0d',
 } as const;
 
-export const PIXEL_FONT = '"Press Start 2P", monospace';
+export const HI_KEY = 'venz13:bug-hunter:hi';

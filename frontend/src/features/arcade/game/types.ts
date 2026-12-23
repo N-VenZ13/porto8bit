@@ -1,4 +1,4 @@
-export type GameState = 'title' | 'playing' | 'paused' | 'lost' | 'won';
+import type { GameCallbacks, GameSummary } from '../shared/types';
 
 export type EnemyKind = 'bug' | '404' | 'leak' | 'boss';
 
@@ -56,14 +56,8 @@ export interface HudState {
     lives: number;
 }
 
-export interface GameSummary {
-    score: number;
-    hi: number;
-    newHi: boolean;
+export interface BugHunterSummary extends GameSummary {
     wave: number;
 }
 
-export interface GameCallbacks {
-    onHud: (hud: HudState) => void;
-    onStateChange: (state: GameState, summary: GameSummary) => void;
-}
+export type BugHunterCallbacks = GameCallbacks<HudState, BugHunterSummary>;

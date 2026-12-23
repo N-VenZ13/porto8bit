@@ -122,7 +122,8 @@ export function addSteps(platforms: Platform[], left: number, right: number, kee
         const half = STEP_WIDTH / 2;
         const y = from.y - stepRise;
         let x = Math.min(Math.max(startX + direction * STEP_SHIFT, left + half), right - half);
-        const box = keepClear.find((b) => y > b.top + 4 && y < b.bottom && x + half > b.left && x - half < b.right);
+        // Already step aside just below a box, otherwise the next step has no way around it.
+        const box = keepClear.find((b) => y > b.top + 4 && y < b.bottom + STEP_RISE && x + half > b.left && x - half < b.right);
         if (box) {
             const beside = [box.left - half - 12, box.right + half + 12]
                 .filter((c) => c - half >= left && c + half <= right)
