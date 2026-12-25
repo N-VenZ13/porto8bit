@@ -224,6 +224,10 @@ export class Battle {
         return this.guarding ? 'guard' : null;
     }
 
+    get fighting(): boolean {
+        return this.active;
+    }
+
     get blinking(): boolean {
         return this.invulnerable > 0 && this.active && Math.floor(this.clock * 14) % 2 === 0;
     }

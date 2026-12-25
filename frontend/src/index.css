@@ -177,6 +177,27 @@
     color: #ffd60a;
   }
 
+  .explorer-coin {
+    z-index: 1;
+  }
+
+  .explorer-coin::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h4v1h1v1h1v4h-1v1h-1v1h-4v-1h-1v-1h-1v-4h1v-1h1z' fill='%23000'/%3E%3Cpath d='M2 1h4v1h1v4h-1v1h-4v-1h-1v-4h1z' fill='%23ffd60a'/%3E%3Cpath d='M2 2h1v3h-1zM3 1h2v1h-2z' fill='%23fff6b0'/%3E%3Cpath d='M4 2h1v4h-1zM6 3h1v3h-1zM3 6h3v1h-3z' fill='%23c98a00'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+    animation: coin-spin 1.2s steps(6) infinite alternate;
+  }
+
+  @keyframes coin-spin {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0.2); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .explorer-coin::before { animation: none; }
+  }
+
   .explorer-dust {
     width: 6px;
     height: 6px;

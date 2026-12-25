@@ -1,5 +1,7 @@
 import { Battle } from './battle';
 import type { BattleStatus, Fighter } from './battle';
+import { CoinQuest } from './quest';
+import type { QuestStatus } from './quest';
 import { drawFrame, SPRITE_H, SPRITE_W } from './sprite';
 import type { FrameName } from './sprite';
 import { measureWorld } from './world';
@@ -18,6 +20,9 @@ const HARD_LANDING = 700;
 const REACH = 18;
 /** Walking speed behind the shield. */
 const GUARD_PACE = 0.35;
+const CHEER_TIME = 5;
+const CHEER_HOP = 420;
+const CONFETTI = ['#ffd60a', '#00ff00', '#ff4d4d', '#ffffff'];
 
 export interface ExplorerInput {
     left: boolean;
@@ -29,6 +34,8 @@ interface ExplorerCallbacks {
     onPrompt: (label: string | null) => void;
     /** Hearts, wave and messages of battle mode, or null when it is off. */
     onBattle: (status: BattleStatus | null) => void;
+    /** Coins found per section. */
+    onQuest: (status: QuestStatus) => void;
 }
 
 interface ExplorerOptions extends ExplorerCallbacks {
@@ -54,6 +61,7 @@ export class ExplorerGame implements Fighter {
     private readonly ctx: CanvasRenderingContext2D | null;
 
     private readonly battle: Battle;
+    private readonly quest: CoinQuest;
 
     world: World;
     x = 0;
@@ -67,6 +75,7 @@ export class ExplorerGame implements Fighter {
     private sinceGround = 1;
     private jumpBuffer = 0;
     private time = 0;
+    private cheer = 0;
     private drawn = '';
 
     private target: Target | null = null;
@@ -74,6 +83,7 @@ export class ExplorerGame implements Fighter {
     private freeLook = false;
     private suspended = false;
     private typing = false;
+    private panelWasOpen = false;
 
     private raf = 0;
     private last = 0;
@@ -107,15 +117,32 @@ export class ExplorerGame implements Fighter {
             reducedMotion: this.reducedMotion,
             onStatus: options.onBattle,
         });
+        this.quest = new CoinQuest({
+            fighter: this,
+            main: this.main,
+            layer: this.layer,
+            scale: this.scale,
+            onStatus: options.onQuest,
+            onCollect: (x, y) => this.sparkle(x, y, 5, 40),
+            onComplete: () => {
+                this.cheer = CHEER_TIME;
+                this.sparkle(this.x, this.y - this.height, 28, 190);
+            },
+        });
+        this.quest.layout(this.world);
         this.observeLayout();
     }
 
     start(): void {
+        this.dropIn();
+        this.last = performance.now();
+        this.raf = requestAnimationFrame(this.frame);
+    }
+
+    private dropIn(): void {
         window.scrollTo({ top: 0, behavior: 'instant' });
         const title = this.main.querySelector('h1')?.getBoundingClientRect();
         this.spawn(title ? title.left + window.scrollX + 90 : this.world.left + 60, -40);
-        this.last = performance.now();
-        this.raf = requestAnimationFrame(this.frame);
     }
 
     destroy(): void {
@@ -158,6 +185,23 @@ export class ExplorerGame implements Fighter {
     toggleBattle(): void {
         this.freeLook = false;
         this.battle.toggle();
+    }
+
+    /** The QUEST COMPLETE panel is up and takes the keyboard. */
+    isPanelOpen(): boolean {
+        return this.quest.panelOpen && !this.battle.fighting && !this.suspended;
+    }
+
+    closePanel(): void {
+        this.quest.closePanel();
+    }
+
+    /** Puts every coin back and starts again from the top. */
+    restartQuest(): void {
+        this.cheer = 0;
+        this.freeLook = false;
+        this.dropIn();
+        this.quest.reset(this.world);
     }
 
     knockBack(vx: number, vy: number): void {
@@ -274,6 +318,7 @@ export class ExplorerGame implements Fighter {
         const standing = this.ground;
         this.world = this.measure();
         this.x = this.clampX(this.x);
+        this.quest.layout(this.world);
         this.setTarget(this.world.targets.find((t) => t.el === this.target?.el) ?? null);
         if (!standing) return;
         // Stay put if the platform is still about where it was, otherwise fall naturally.
@@ -293,6 +338,10 @@ export class ExplorerGame implements Fighter {
         this.last = now;
         if (this.suspended) return;
 
+        const panelOpen = this.isPanelOpen();
+        if (panelOpen && !this.panelWasOpen) this.clearInput();
+        this.panelWasOpen = panelOpen;
+
         // Nobody should be attacked while filling in the contact form.
         this.typing = document.activeElement?.matches('input, textarea, select') ?? false;
         this.accumulator += dt;
@@ -308,6 +357,7 @@ export class ExplorerGame implements Fighter {
 
     private step(dt: number): void {
         this.movePlayer(dt);
+        this.quest.step(dt);
         if (!this.typing) this.battle.step(dt);
     }
 
@@ -335,6 +385,14 @@ export class ExplorerGame implements Fighter {
                 this.sinceGround = 1;
                 this.jumpBuffer = 0;
                 this.puff(3);
+            }
+        }
+
+        if (this.cheer > 0) {
+            this.cheer -= dt;
+            if (this.ground && direction === 0 && !this.reducedMotion) {
+                this.vy = -CHEER_HOP;
+                this.ground = null;
             }
         }
 
@@ -427,6 +485,7 @@ export class ExplorerGame implements Fighter {
     private currentFrame(): FrameName {
         const { pose } = this.battle;
         if (pose) return pose;
+        if (this.cheer > 0) return 'fall';
         if (!this.ground) return this.vy < 120 ? 'jump' : 'fall';
         if (Math.abs(this.vx) > 40) return Math.floor(this.time * 10) % 2 ? 'run2' : 'run1';
         return this.time % 3 > 2.85 ? 'blink' : 'idle';
@@ -451,6 +510,23 @@ export class ExplorerGame implements Fighter {
             const half = this.bubble.offsetWidth / 2;
             const x = Math.min(Math.max(this.x, half + 4), document.documentElement.clientWidth - half - 4);
             this.bubble.style.transform = `translate(${Math.round(x - half)}px, ${Math.round(top - this.bubble.offsetHeight - 8)}px)`;
+        }
+    }
+
+    /** Coloured squares flying off in a circle. */
+    private sparkle(x: number, y: number, count: number, distance: number): void {
+        if (this.reducedMotion) return;
+        for (let i = 0; i < count; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'explorer-dust';
+            dot.style.background = CONFETTI[count > 8 ? i % CONFETTI.length : 0];
+            this.layer.append(dot);
+            const angle = (i / count) * Math.PI * 2;
+            const far = distance * (0.6 + Math.random() * 0.4);
+            const from = `translate(${x}px, ${y}px)`;
+            const to = `translate(${x + Math.cos(angle) * far}px, ${y + Math.sin(angle) * far}px)`;
+            dot.animate([{ transform: from, opacity: 1 }, { transform: to, opacity: 0 }], { duration: 300 + distance * 4, easing: 'steps(14)' }).onfinish =
+                () => dot.remove();
         }
     }
 

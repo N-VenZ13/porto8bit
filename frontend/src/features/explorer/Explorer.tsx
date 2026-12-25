@@ -6,6 +6,9 @@ import { onArcadeChange } from './arcadeEvent';
 import { MAX_GUARD, MAX_HP } from './battle';
 import type { BattleStatus } from './battle';
 import { ExplorerGame } from './engine';
+import { COINS_PER_SECTION, TOTAL_COINS } from './quest';
+import type { QuestStatus } from './quest';
+import { QuestPanel } from './QuestPanel';
 
 const LEFT = new Set(['ArrowLeft', 'KeyA']);
 const RIGHT = new Set(['ArrowRight', 'KeyD']);
@@ -22,6 +25,7 @@ export default function Explorer({ onExit }: { onExit: () => void }) {
     const gameRef = useRef<ExplorerGame | null>(null);
     const [prompt, setPrompt] = useState<string | null>(null);
     const [battle, setBattle] = useState<BattleStatus | null>(null);
+    const [quest, setQuest] = useState<QuestStatus | null>(null);
     const [suspended, setSuspended] = useState(false);
     const [touch] = useState(() => window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768);
 
@@ -34,7 +38,7 @@ export default function Explorer({ onExit }: { onExit: () => void }) {
         const previousPadding = document.body.style.paddingBottom;
         if (touch) document.body.style.paddingBottom = '204px';
 
-        const game = new ExplorerGame({ main, layer, touch, onPrompt: setPrompt, onBattle: setBattle });
+        const game = new ExplorerGame({ main, layer, touch, onPrompt: setPrompt, onBattle: setBattle, onQuest: setQuest });
         gameRef.current = game;
         // Otherwise Space would press the START GAME button again.
         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -45,6 +49,12 @@ export default function Explorer({ onExit }: { onExit: () => void }) {
             // listener may have been registered first.
             if (game.isSuspended() || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
             const down = e.type === 'keydown';
+            if (game.isPanelOpen()) {
+                // The panel's buttons work as usual, but a key still held from playing must not press them.
+                if (down && (e.repeat || e.code === 'Escape')) e.preventDefault();
+                if (down && !e.repeat && e.code === 'Escape') game.closePanel();
+                return;
+            }
             if (e.target instanceof HTMLElement && e.target.matches('input, textarea, select')) {
                 if (down && e.code === 'Escape') e.target.blur();
                 return;
@@ -121,6 +131,12 @@ export default function Explorer({ onExit }: { onExit: () => void }) {
     };
 
     const fighting = battle?.active ?? false;
+    const complete = quest?.collected === TOTAL_COINS;
+    const message = battle?.message ?? (fighting ? null : quest?.message);
+    const here = quest?.sections[quest.current];
+
+    const closePanel = () => gameRef.current?.closePanel();
+    const restart = () => gameRef.current?.restartQuest();
 
     // The layer sits inside the page (below the fixed header and footer); the controls sit on top.
     const page = document.getElementById('main')?.closest('.scanlines') ?? document.body;
@@ -183,13 +199,55 @@ export default function Explorer({ onExit }: { onExit: () => void }) {
                                     {!touch && <span className="text-yellow-400">HI {battle.hi}</span>}
                                 </div>
                             )}
-                            {battle.message && (
-                                <p role="status" className="fixed top-1/4 inset-x-4 z-[46] pointer-events-none text-center font-pixel text-sm md:text-2xl leading-relaxed text-yellow-400 [text-shadow:3px_3px_0_#000]">
-                                    {battle.message}
-                                </p>
-                            )}
                         </>
                     )}
+
+                    {quest && !fighting && !suspended && (
+                        <div
+                            className={`fixed z-[46] pointer-events-none flex items-center bg-black/85 border-2 border-yellow-400 font-pixel text-white whitespace-nowrap ${touch ? 'bottom-[8.25rem] left-3 flex-wrap max-w-[10.5rem] gap-x-3 gap-y-2 p-2 text-[8px]' : 'top-[9.25rem] right-4 gap-4 px-3 py-2 text-[10px]'}`}
+                        >
+                            <span className="flex items-center gap-2">
+                                <span className="explorer-coin relative inline-block w-4 h-4" aria-hidden="true" />
+                                <span aria-label={`${quest.collected} of ${TOTAL_COINS} coins`}>
+                                    {quest.collected}/{TOTAL_COINS}
+                                </span>
+                            </span>
+                            <span className="flex items-center gap-1" role="img" aria-label={`${quest.sections.filter((s) => s.found === COINS_PER_SECTION).length} of ${quest.sections.length} quests complete`}>
+                                {quest.sections.map((s, i) => (
+                                    <span
+                                        key={s.label}
+                                        className={`block w-2.5 h-2.5 border ${i === quest.current ? 'border-white' : 'border-transparent'} ${s.found === COINS_PER_SECTION ? 'bg-neon-green' : s.found > 0 ? 'bg-yellow-600' : 'bg-gray-700'}`}
+                                    />
+                                ))}
+                            </span>
+                            {complete ? (
+                                <button
+                                    type="button"
+                                    onClick={(e) => {
+                                        e.currentTarget.blur();
+                                        restart();
+                                    }}
+                                    className="pointer-events-auto text-yellow-400 hover:text-white py-1"
+                                >
+                                    PLAY AGAIN
+                                </button>
+                            ) : (
+                                here && (
+                                    <span className="text-yellow-400">
+                                        {here.label} {here.found}/{COINS_PER_SECTION}
+                                    </span>
+                                )
+                            )}
+                        </div>
+                    )}
+
+                    {message && !suspended && (
+                        <p role="status" className="fixed top-1/4 inset-x-4 z-[46] pointer-events-none text-center font-pixel text-sm md:text-2xl leading-relaxed text-yellow-400 [text-shadow:3px_3px_0_#000]">
+                            {message}
+                        </p>
+                    )}
+
+                    {quest?.panel && !fighting && !suspended && <QuestPanel sections={quest.sections.map((s) => s.label)} onClose={closePanel} onRestart={restart} />}
 
                     {touch && fighting && !suspended && (
                         <div data-explore-controls className="fixed bottom-[8.25rem] right-3 z-[46] flex gap-2">
